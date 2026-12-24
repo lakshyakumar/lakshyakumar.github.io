@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   return rss({
-    title: `${SITE.name}: notes from production`,
+    title: `${SITE.brand}: notes from production`,
     description: SITE.description,
     site: context.site!,
     items: posts.map((p) => ({

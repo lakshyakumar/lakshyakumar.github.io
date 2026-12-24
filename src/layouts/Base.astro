@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { title, description = SITE.description, type = 'website', published, canonicalUrl } = Astro.props
-const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title
+const fullTitle = title ? `${title} | ${SITE.brand}` : SITE.title
 const canonical = canonicalUrl ?? new URL(Astro.url.pathname, Astro.site).href
 const path = Astro.url.pathname
 
@@ -34,10 +34,10 @@ const NAV = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: writing`} href={url('rss.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.brand}: writing`} href={url('rss.xml')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
     <meta name="author" content={SITE.name} />
-    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:site_name" content={SITE.brand} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
