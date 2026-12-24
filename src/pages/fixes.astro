@@ -4,6 +4,7 @@ import Cta from '../components/Cta.astro'
 import { url } from '../data/site'
 import { getCollection } from 'astro:content'
 import { FIXES, AREAS } from '../data/fixes'
+import { AREA_COURSES } from '../data/capstok'
 
 const live = new Set((await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).map((p) => p.id))
 
@@ -43,6 +44,12 @@ const slug = (a: string) => a.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$
             </article>
           ))}
         </div>
+        {AREA_COURSES[a] && (
+          <p class="area-learn">
+            Practise this on Capstok:{' '}
+            {AREA_COURSES[a].map((c, i) => <>{i > 0 && ' · '}<a href={c.url} rel="noopener">{c.title} ↗</a></>)}
+          </p>
+        )}
       </section>
     ))}
 
@@ -61,6 +68,8 @@ const slug = (a: string) => a.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$
   .fix dl { margin: 0 0 12px; display: grid; grid-template-columns: 74px 1fr; gap: 6px 12px; font-size: 14.5px; }
   .fix dt { font: 600 11px/1.9 var(--mono); text-transform: uppercase; color: var(--ink-3); letter-spacing: .04em; }
   .fix dd { margin: 0; color: var(--ink-2); }
+  .area-learn { margin: 16px 0 0; font-size: 14px; color: var(--ink-3); }
+  .area-learn a { color: var(--ink-2); }
   .fix .fix-result { color: var(--ok); font-weight: 600; }
   @media (max-width: 480px) { .fix dl { grid-template-columns: 1fr; gap: 2px; } .fix dd { margin-bottom: 8px; } }
 </style>

@@ -35,5 +35,5 @@ export const TOOLBOX = [
   { group: 'Blockchain', items: ['EVM', 'Ethereum', 'Polygon', 'Avalanche', 'Hyperledger Fabric', 'Besu', 'Provenance', 'Ripple', 'ERC-1400', 'ERC-4337', 'EIP-7702', 'Cross-chain bridges', 'Tokenization'] },
   { group: 'Cloud & DevOps', items: ['AWS ECS', 'EC2', 'Lambda', 'S3', 'SQS', 'CodePipeline', 'Secrets Manager', 'Docker', 'Kubernetes', 'GitHub Actions', 'GitOps', 'Blue-green & canary releases'] },
   { group: 'Languages', items: ['Go', 'TypeScript', 'JavaScript', 'Python', 'Solidity', 'Rust'] },
-  { group: 'Leadership', items: ['Teams of up to 16', 'Hiring', 'Architecture review', 'Delivery', 'Mentoring', 'Blameless post-mortems', 'Incident command'] },
+  { group: 'Leadership', items: ['Orgs of up to 35 (5 leads)', 'Hiring', 'Architecture review', 'Delivery', 'Mentoring', 'Blameless post-mortems', 'Incident command'] },
 ]

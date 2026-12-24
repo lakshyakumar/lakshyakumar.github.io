@@ -15,6 +15,7 @@ export const EXPERIENCE: Role[] = [
     company: 'Hoora',
     date: 'Oct 2026 – Present',
     current: true,
+    context: 'Engineering org of 35: five leads report to me, each running their own team.',
     stack: ['Microservices', 'AWS SQS', 'Sagas', 'Outbox / Inbox', 'UPI / QR', 'Mandates', 'Payment Metrics'],
     bullets: [
       'Split payments and ordering out of a shared service where <strong>one gateway timeout could leave a customer charged with no order</strong>. Both now run as microservices behind a gateway-agnostic layer covering payment intents, QR, WhatsApp payments and mandates.',

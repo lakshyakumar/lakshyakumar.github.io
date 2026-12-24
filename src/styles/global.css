@@ -224,3 +224,19 @@ a.card:hover { border-color: var(--ink); color: inherit; transform: translateY(-
 .tag-filter button { font: 500 13px/1 var(--sans); border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
 .tag-filter button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .post-list .src { display: inline-block; margin-left: 8px; font: 500 11px/1 var(--mono); color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; vertical-align: middle; }
+
+/* Stat hover / tap cards */
+.stats { overflow: visible; }
+.stat { position: relative; }
+.stat:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.stat:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+@media (max-width: 720px) { .stat:first-child, .stat:last-child { border-radius: 0; } }
+.stat.has-detail { cursor: help; }
+.stat-more { position: absolute; top: 14px; right: 14px; font-size: 13px; color: var(--ink-3); }
+.stat-card { position: absolute; z-index: 5; left: 12px; right: -40px; top: calc(100% - 8px); min-width: 250px; background: var(--ink); color: #e9e7e1; border-radius: 10px; padding: 14px 16px; box-shadow: 0 12px 30px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; }
+.stat.has-detail:hover .stat-card, .stat.has-detail:focus .stat-card, .stat.has-detail:focus-within .stat-card { opacity: 1; visibility: visible; transform: none; }
+.stat-card-title { font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #f59e6b; margin: 0 0 10px; }
+.stat-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
+.stat-card dt { color: #9d9a92; }
+.stat-card dd { margin: 0; color: #fff; }
+@media (max-width: 720px) { .stats .stat:nth-child(even) .stat-card { left: auto; right: 12px; } }

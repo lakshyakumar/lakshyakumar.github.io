@@ -33,7 +33,18 @@ const [ledger, ...restFeatured] = FEATURED
         <a class="btn" href={url('about/')}>About me</a>
       </div>
       <div class="stats">
-        {STATS.map(([v, l]) => <div class="stat"><b>{v}</b><span>{l}</span></div>)}
+        {STATS.map((st) => st.detail ? (
+          <div class="stat has-detail" tabindex="0" aria-describedby={`stat-${st.value.replace(/\W/g, '')}`}>
+            <b>{st.value}</b><span>{st.label}</span>
+            <span class="stat-more" aria-hidden="true">ⓘ</span>
+            <div class="stat-card" role="tooltip" id={`stat-${st.value.replace(/\W/g, '')}`}>
+              <p class="stat-card-title">{st.detail.title}</p>
+              <dl>{st.detail.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+            </div>
+          </div>
+        ) : (
+          <div class="stat"><b>{st.value}</b><span>{st.label}</span></div>
+        ))}
       </div>
     </section>
 

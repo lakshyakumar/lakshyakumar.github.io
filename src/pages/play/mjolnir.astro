@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
+import CapstokCourses from '../../components/CapstokCourses.astro'
+import { GAME_COURSES } from '../../data/capstok'
 import { SITE, url } from '../../data/site'
 
 // "Can your service lift Mjolnir?" A 12-question production-readiness check.
@@ -77,6 +79,7 @@ const payload = JSON.stringify({ questions: QUESTIONS, email: SITE.email, work: 
         </div>
       </div>
     </section>
+    <CapstokCourses courses={GAME_COURSES['mjolnir']} />
   </div>
 </Base>
 

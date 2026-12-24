@@ -12,7 +12,7 @@
   <a href="https://github.com/lakshyakumar"><img src="https://img.shields.io/github/followers/lakshyakumar?label=Follow&style=social" alt="GitHub followers"/></a>
 </p>
 
-I'm the engineer teams call when a system has to scale, or has to survive production. Eight years across payments, AI and Web3, most of it building from first commit to production: an EVM pipeline scaled to 25,000+ transactions a day, a sharded distributed ledger for a regulated fiat/crypto on-ramp, a fund tokenization platform, and an enterprise RAG assistant. I've led teams of up to 16 engineers and still write the Go, TypeScript and Python on the critical path. Core contributor to Hyperledger Bevel, author of [Mjolnir](https://github.com/lakshyakumar/mjolnir) (an open-source production-readiness audit), and I write about what breaks in production.
+I'm the engineer teams call when a system has to scale, or has to survive production. Eight years across payments, AI and Web3, most of it building from first commit to production: an EVM pipeline scaled to 25,000+ transactions a day, a sharded distributed ledger for a regulated fiat/crypto on-ramp, a fund tokenization platform, and an enterprise RAG assistant. I run an engineering org of 35 (five leads, each with their own team) and still write the Go, TypeScript and Python on the critical path. Core contributor to Hyperledger Bevel, author of [Mjolnir](https://github.com/lakshyakumar/mjolnir) (an open-source production-readiness audit), and I write about what breaks in production.
 
 ## Snapshot
 
@@ -56,7 +56,7 @@ Technical Architecture, Team Leadership, Mentorship, Cross-functional Collaborat
 ### 🤖 AI & Agent Systems
 
 ### [Capstok](https://www.capstok.com/)
-Hands-on learning platform for builders, with 7,500+ challenges across 14 tracks covering AI/ML, blockchain, cloud, security, and systems. It plugs into AI assistants: Claude, Cursor, or any MCP-aware agent can pull the course material over a read-only API to teach and quiz you, in 40+ languages.
+Hands-on learning platform for builders, with 7,500+ challenges across 16 tracks covering AI/ML, blockchain, cloud, security, and systems. It plugs into AI assistants: Claude, Cursor, or any MCP-aware agent can pull the course material over a read-only API to teach and quiz you, in 40+ languages.
 
 ### [RepoMind](https://github.com/lakshyakumar/repomind)
 Repository Intelligence MCP server for coding agents. Provides structured codebase context, semantic search across repos, and tool-based access patterns for AI-assisted development workflows.

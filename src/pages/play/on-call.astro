@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
+import CapstokCourses from '../../components/CapstokCourses.astro'
+import { GAME_COURSES } from '../../data/capstok'
 import { SITE, url } from '../../data/site'
 import { INCIDENTS } from '../../data/oncall'
 
@@ -96,6 +98,7 @@ const payload = JSON.stringify({ incidents: INCIDENTS, cost: COST, work: url('wo
         </div>
       </div>
     </section>
+    <CapstokCourses courses={GAME_COURSES['on-call']} />
   </div>
 </Base>
 

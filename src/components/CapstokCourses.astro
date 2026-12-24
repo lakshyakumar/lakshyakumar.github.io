@@ -1,0 +1,31 @@
+---
+import type { Course } from '../data/capstok'
+
+interface Props { courses: Course[]; heading?: string; text?: string }
+const {
+  courses,
+  heading = 'Practise this for real on Capstok',
+  text = 'Capstok is my hands-on learning platform. These courses go deeper on what this game tests.',
+} = Astro.props
+---
+<aside class="capstok">
+  <p class="eyebrow">Go deeper</p>
+  <h2>{heading}</h2>
+  <p class="capstok-text">{text}</p>
+  <div class="grid three">
+    {courses.map((c) => (
+      <a class="card" href={c.url} rel="noopener">
+        <h3>{c.title}</h3>
+        <p>{c.desc}</p>
+        <span class="more">Open on Capstok ↗</span>
+      </a>
+    ))}
+  </div>
+</aside>
+
+<style>
+  .capstok { margin-top: 56px; }
+  .capstok h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .capstok-text { color: var(--ink-2); margin: 0 0 20px; max-width: 620px; }
+  .capstok h3 { font-size: 16px; }
+</style>

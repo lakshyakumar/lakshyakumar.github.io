@@ -185,12 +185,13 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
       {
         name: 'Capstok',
         featured: true,
-        desc: 'A hands-on learning platform for builders: 7,500+ challenges across 14 tracks covering AI/ML, blockchain, cloud, security and systems.',
+        desc: 'A hands-on learning platform for builders: 7,500+ challenges across 16 tracks covering engineering, AI, DevOps, security, blockchain and more.',
         long: 'Capstok plugs into AI assistants. Claude, Cursor or any MCP-aware agent can pull the course material over a read-only API to teach and quiz you, in 40+ languages.',
         highlights: [
-          '7,500+ challenges across 14 tracks, from AI/ML to systems.',
+          '7,500+ challenges across 16 tracks, from AI to systems to security.',
           'MCP-ready: your own AI assistant becomes the tutor.',
           'Available in 40+ languages.',
+          'Tracks include Engineering (Scale Your App to 100,000 Users, Handle a Million Requests per Second, Fix Slow Database Queries), Agentic and Applied AI, DevOps, Security and Blockchain.',
         ],
         tags: ['MCP', 'AI Learning', 'Platform'],
         url: 'https://www.capstok.com/',

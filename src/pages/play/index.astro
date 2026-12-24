@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro'
 import { url } from '../../data/site'
 import { GAMES } from '../../data/games'
+import CapstokCourses from '../../components/CapstokCourses.astro'
+import { STARTER_PATH } from '../../data/capstok'
 ---
 <Base title="Play" description="Small games about production engineering: a readiness check, an on-call simulator, a scaling sim and an outage personality quiz.">
   <div class="wrap">
@@ -22,6 +24,11 @@ import { GAMES } from '../../data/games'
         ))}
       </div>
     </section>
+    <CapstokCourses
+      courses={STARTER_PATH.slice(0, 6)}
+      heading="Liked the games? Learn it properly."
+      text="Capstok is my hands-on learning platform: 7,500+ challenges across 16 tracks, and it plugs into your AI assistant over MCP. These are the courses I’d start with."
+    />
   </div>
 </Base>
 

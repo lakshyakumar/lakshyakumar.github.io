@@ -62,9 +62,29 @@ export const BREAKPOINTS = [
   },
 ]
 
-export const STATS = [
-  ['8 yrs', 'payments, AI and Web3 in production'],
-  ['25K+', 'daily transactions per wallet, scaled'],
-  ['16', 'engineers led at peak'],
-  ['< 4 min', 'incident detection'],
+export type Stat = {
+  value: string
+  label: string
+  /** Optional hover/tap card: rows of [label, value], e.g. infrastructure behind the number. */
+  detail?: { title: string; rows: [string, string][] }
+}
+
+export const STATS: Stat[] = [
+  { value: '8 yrs', label: 'payments, AI and Web3 in production' },
+  // TODO(lakshya): replace with the real D2C scale number and its infra (cores, processes, DB replication, IOPS).
+  { value: '25K+', label: 'daily transactions per wallet, scaled' },
+  { value: '35', label: 'engineers in my org at Hoora, 5 leads under me' },
+  {
+    value: '< 4 min',
+    label: 'incident detection',
+    detail: {
+      title: 'How it’s wired',
+      rows: [
+        ['Tracing', 'OpenTelemetry, W3C trace context'],
+        ['Covers', 'HTTP, Postgres, Redis'],
+        ['Logs', 'Structured JSON with trace IDs'],
+        ['Isolation', 'Circuit breakers on every outbound call'],
+      ],
+    },
+  },
 ]

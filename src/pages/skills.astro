@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro'
 import Cta from '../components/Cta.astro'
 import { url } from '../data/site'
 import { AGENT_SKILLS, MCP_SERVERS, TOOLBOX } from '../data/skills'
+import { CAPSTOK_TRACKS, STARTER_PATH } from '../data/capstok'
 ---
 <Base title="Skills" description="Agent skills I've built, like Mjolnir and Prism Canvas, plus MCP servers and the toolbox I use to scale and harden production systems.">
   <div class="wrap">
@@ -14,7 +15,7 @@ import { AGENT_SKILLS, MCP_SERVERS, TOOLBOX } from '../data/skills'
         I would. Below those is the toolbox behind the work.
       </p>
       <nav class="jump" aria-label="On this page">
-        <a href="#agent-skills">Agent skills</a><a href="#mcp">MCP servers</a><a href="#toolbox">Toolbox</a>
+        <a href="#agent-skills">Agent skills</a><a href="#mcp">MCP servers</a><a href="#toolbox">Toolbox</a><a href="#learn">Learn it on Capstok</a>
       </nav>
     </header>
 
@@ -69,6 +70,26 @@ import { AGENT_SKILLS, MCP_SERVERS, TOOLBOX } from '../data/skills'
         ))}
       </div>
     </section>
+
+    <section id="learn">
+      <div class="section-head">
+        <p class="eyebrow">Learn it on Capstok</p>
+        <h2>Where I’d send an engineer who wants to do this work</h2>
+        <p>
+          Capstok is the learning platform I built: 7,500+ challenges across {CAPSTOK_TRACKS.length} tracks, and it
+          plugs into Claude, Cursor or any MCP-aware assistant. If you only take a few courses, take these.
+        </p>
+      </div>
+      <ol class="starter">
+        {STARTER_PATH.map((c) => (
+          <li><a href={c.url} rel="noopener"><b>{c.title}</b><span>{c.desc}</span></a></li>
+        ))}
+      </ol>
+      <p class="skill-label" style="margin-top:28px !important">All {CAPSTOK_TRACKS.length} tracks</p>
+      <ul class="tags tracks">
+        {CAPSTOK_TRACKS.map((t) => <li><a href={t.url} rel="noopener">{t.name}</a></li>)}
+      </ul>
+    </section>
   </div>
   <Cta />
 </Base>
@@ -79,6 +100,16 @@ import { AGENT_SKILLS, MCP_SERVERS, TOOLBOX } from '../data/skills'
   .skill-tag { font: 600 12px/1 var(--mono) !important; color: var(--accent) !important; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px !important; }
   .skill-label { font: 600 11px/1 var(--mono) !important; text-transform: uppercase; color: var(--ink-3) !important; letter-spacing: .06em; margin: 6px 0 8px !important; }
   .skill-triggers { margin: 0 0 14px; padding-left: 18px; color: var(--ink-2); font-size: 15px; font-style: italic; }
+  .starter { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  .starter li { counter-increment: s; }
+  .starter a { display: grid; grid-template-columns: 34px 1fr; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; height: 100%; }
+  .starter a::before { content: '0' counter(s); grid-row: span 2; font: 700 13px/1.5 var(--mono); color: var(--accent); }
+  .starter a:hover { border-color: var(--ink); }
+  .starter b { font-size: 15.5px; }
+  .starter span { font-size: 14px; color: var(--ink-2); }
+  .tracks a { text-decoration: none; }
+  .tracks a:hover { color: var(--accent); }
+  @media (max-width: 640px) { .starter { grid-template-columns: 1fr; } }
   .toolbox { columns: 3 300px; column-gap: 16px; }
   .toolbox .card { break-inside: avoid; margin-bottom: 16px; }
   .toolbox h3 { font-size: 16px; margin-bottom: 12px; }
