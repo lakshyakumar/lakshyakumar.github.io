@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import { SITE, url } from '../../data/site'
+
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+// Group tags into a few broad topics for the filter.
+const TOPICS: Record<string, string[]> = {
+  'Scaling & reliability': ['Scaling', 'Reliability', 'Postgres', 'Production-Readiness', 'Go', 'Mjolnir', 'Redis', 'Rate Limiting', 'Payments', 'Distributed Systems', 'Docker'],
+  'AI & search': ['AI', 'AI Agents', 'LLM', 'Memory', 'Vector Search', 'MongoDB'],
+  'Blockchain': ['Blockchain', 'Ethereum', 'ERC-4337', 'Account Abstraction', 'Solidity', 'TypeScript'],
+  'Practices': ['Git', 'Engineering Practices', 'Developer Experience', 'Open Source'],
+}
+const topicsOf = (tags: string[]) =>
+  Object.entries(TOPICS).filter(([, t]) => tags.some((x) => t.includes(x))).map(([k]) => k)
+---
+<Base title="Writing" description="Notes from production: scaling, reliability, payments, AI agents and blockchain.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Writing</p>
+      <h1>Notes from production.</h1>
+      <p>
+        What broke, why, and what fixed it. Most posts are also on{' '}
+        <a href={SITE.medium}>Medium</a>.{' '}<a href={url('rss.xml')}>RSS</a>
+      </p>
+      <div class="tag-filter" role="group" aria-label="Filter by topic">
+        <button type="button" data-topic="" aria-pressed="true">All ({posts.length})</button>
+        {Object.keys(TOPICS).map((t) => (
+          <button type="button" data-topic={t} aria-pressed="false">{t}</button>
+        ))}
+      </div>
+    </header>
+
+    <section style="padding-top:32px">
+      <ul class="post-list read" id="posts">
+        {posts.map((p) => (
+          <li data-topics={topicsOf(p.data.tags).join('|')}>
+            <a href={url(`blog/${p.id}/`)}>
+              <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+              <div>
+                <h3>
+                  {p.data.title}
+                  {p.data.draft && <span class="draft-flag">draft</span>}
+                  {p.data.medium && <span class="src">Medium</span>}
+                </h3>
+                <p>{p.data.description}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.tag-filter button')
+  const items = document.querySelectorAll<HTMLLIElement>('#posts li')
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const topic = b.dataset.topic ?? ''
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+      items.forEach((li) => (li.hidden = !!topic && !(li.dataset.topics ?? '').split('|').includes(topic)))
+    }),
+  )
+</script>

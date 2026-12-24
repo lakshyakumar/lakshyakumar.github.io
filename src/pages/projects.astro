@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import FeatureCard from '../components/FeatureCard.astro'
+import ProjectCard from '../components/ProjectCard.astro'
+import { PROJECT_GROUPS, PROJECT_COUNT } from '../data/projects'
+---
+<Base title="Projects" description={`All ${PROJECT_COUNT} projects: payments platforms, a distributed ledger, production-readiness tooling, AI agents and learning platforms.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Projects</p>
+      <h1>Everything I’ve built.</h1>
+      <p>
+        My CV only has room for a few of these. This page has all {PROJECT_COUNT}: production systems,
+        open-source tools, experiments and learning platforms.
+      </p>
+      <nav class="jump" aria-label="Project groups">
+        {PROJECT_GROUPS.map((g) => <a href={`#${g.id}`}>{g.title} ({g.projects.length})</a>)}
+      </nav>
+    </header>
+
+    {PROJECT_GROUPS.map((g) => {
+      const featured = g.projects.filter((p) => p.featured)
+      const rest = g.projects.filter((p) => !p.featured)
+      return (
+        <section id={g.id}>
+          <div class="section-head">
+            <h2>{g.title}</h2>
+            <p>{g.blurb}</p>
+          </div>
+          {featured.map((p) => <div style="margin-bottom:16px"><FeatureCard project={p} /></div>)}
+          {rest.length > 0 && <div class="grid three">{rest.map((p) => <ProjectCard project={p} />)}</div>}
+        </section>
+      )
+    })}
+  </div>
+  <Cta heading="Want something like this built, or checked?" />
+</Base>

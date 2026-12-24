@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import { url } from '../data/site'
+import { getCollection } from 'astro:content'
+import { FIXES, AREAS } from '../data/fixes'
+
+const live = new Set((await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).map((p) => p.id))
+
+const count = (a: string) => FIXES.filter((f) => f.area === a).length
+const slug = (a: string) => a.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')
+---
+<Base title="Production fixes" description={`${FIXES.length} production problems I've diagnosed and fixed: slow queries, growing tables, circuit breakers, duplicate charges, deploys and observability.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Production fixes</p>
+      <h1>{FIXES.length} things that broke, and how I fixed them.</h1>
+      <p>
+        Slow queries, tables that never stopped growing, dependencies that took the API down, jobs that
+        ran twice. For each one: what we saw, why it happened, what fixed it, and what changed.
+      </p>
+      <div class="tag-filter" role="group" aria-label="Filter by area">
+        <button type="button" data-area="" aria-pressed="true">All ({FIXES.length})</button>
+        {AREAS.map((a) => <button type="button" data-area={a} aria-pressed="false">{a} ({count(a)})</button>)}
+      </div>
+    </header>
+
+    {AREAS.map((a) => (
+      <section class="fix-group" data-area={a} id={slug(a)}>
+        <div class="section-head"><h2>{a}</h2></div>
+        <div class="grid two">
+          {FIXES.filter((f) => f.area === a).map((f) => (
+            <article class="card fix">
+              <p class="fix-where">{f.where}</p>
+              <h3>{f.title}</h3>
+              <dl>
+                <dt>Symptom</dt><dd>{f.symptom}</dd>
+                <dt>Cause</dt><dd>{f.cause}</dd>
+                <dt>Fix</dt><dd>{f.fix}</dd>
+                {f.result && <><dt>Result</dt><dd class="fix-result">{f.result}</dd></>}
+              </dl>
+              {f.post && live.has(f.post) && <a class="more" href={url(`blog/${f.post}/`)}>Read the full story →</a>}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="muted read" style="margin-top:40px; font-size:14px">
+      “Build log” entries come from{' '}
+      <a href={url('blog/from-12-users-to-100000/')}>We Took One App From 12 Users to 100,000</a>, a step-by-step
+      account of growing one app, where the app is a stand-in but the failures and numbers are real.
+    </p>
+  </div>
+  <Cta heading="Recognise one of these in your system?" text="Most of them are cheap to fix once you know which one you have. Tell me the symptom and I’ll tell you where I’d look first." />
+</Base>
+
+<style>
+  .fix { padding: 22px 24px; }
+  .fix-where { font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent) !important; margin: 0 0 10px !important; }
+  .fix dl { margin: 0 0 12px; display: grid; grid-template-columns: 74px 1fr; gap: 6px 12px; font-size: 14.5px; }
+  .fix dt { font: 600 11px/1.9 var(--mono); text-transform: uppercase; color: var(--ink-3); letter-spacing: .04em; }
+  .fix dd { margin: 0; color: var(--ink-2); }
+  .fix .fix-result { color: var(--ok); font-weight: 600; }
+  @media (max-width: 480px) { .fix dl { grid-template-columns: 1fr; gap: 2px; } .fix dd { margin-bottom: 8px; } }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.tag-filter button')
+  const groups = document.querySelectorAll<HTMLElement>('.fix-group')
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const area = b.dataset.area ?? ''
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+      groups.forEach((g) => (g.hidden = !!area && g.dataset.area !== area))
+    }),
+  )
+</script>

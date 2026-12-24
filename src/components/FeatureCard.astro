@@ -1,0 +1,20 @@
+---
+import type { Project } from '../data/projects'
+
+interface Props { project: Project }
+const { project: p } = Astro.props
+const host = p.url ? new URL(p.url).hostname.replace(/^www\./, '') : ''
+const label = p.linkLabel ?? (host === 'github.com' ? 'View on GitHub' : `Visit ${host}`)
+---
+<article class="card feature">
+  <div>
+    <h3>{p.name}</h3>
+    <p>{p.desc}</p>
+    {p.long && <p>{p.long}</p>}
+    <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+    {p.url && <a class="more" href={p.url} rel="noopener">{label} ↗</a>}
+  </div>
+  {p.highlights && (
+    <ul>{p.highlights.map((h) => <li>{h}</li>)}</ul>
+  )}
+</article>

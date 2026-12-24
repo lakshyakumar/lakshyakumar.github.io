@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import { url } from '../data/site'
+import { AGENT_SKILLS, MCP_SERVERS, TOOLBOX } from '../data/skills'
+---
+<Base title="Skills" description="Agent skills I've built, like Mjolnir and Prism Canvas, plus MCP servers and the toolbox I use to scale and harden production systems.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Skills</p>
+      <h1>Skills I’ve built, and skills I use.</h1>
+      <p>
+        I package what I know into agent skills, so Claude and other agents can run the same checks
+        I would. Below those is the toolbox behind the work.
+      </p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#agent-skills">Agent skills</a><a href="#mcp">MCP servers</a><a href="#toolbox">Toolbox</a>
+      </nav>
+    </header>
+
+    <section id="agent-skills">
+      <div class="section-head">
+        <p class="eyebrow">Agent skills</p>
+        <h2>Published skills for Claude and other agents</h2>
+      </div>
+      <div class="grid two">
+        {AGENT_SKILLS.map((s) => (
+          <article class="card skill">
+            <p class="skill-tag">{s.tagline}</p>
+            <h3>{s.name}</h3>
+            <p>{s.desc}</p>
+            <p class="skill-label">Ask it</p>
+            <ul class="skill-triggers">{s.triggers.map((t) => <li>{t}</li>)}</ul>
+            <p class="skill-label">Works with</p>
+            <p>{s.works}</p>
+            <div class="btns" style="margin-top:auto">
+              <a class="btn" href={s.url} rel="noopener">GitHub ↗</a>
+              {s.play && <a class="btn" href={url(s.play)}>Try the 2-minute version</a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="mcp">
+      <div class="section-head">
+        <p class="eyebrow">MCP servers</p>
+        <h2>Tools that agents can call</h2>
+      </div>
+      <div class="grid three">
+        {MCP_SERVERS.map((m) => (
+          <a class="card" href={m.url} rel="noopener"><h3>{m.name}</h3><p>{m.desc}</p><span class="more">Open ↗</span></a>
+        ))}
+      </div>
+    </section>
+
+    <section id="toolbox">
+      <div class="section-head">
+        <p class="eyebrow">Toolbox</p>
+        <h2>What I reach for</h2>
+        <p>Grouped by the problem it solves rather than by buzzword. See <a href={url('fixes/')}>production fixes</a> for each of them in use.</p>
+      </div>
+      <div class="toolbox">
+        {TOOLBOX.map((g) => (
+          <div class="card">
+            <h3>{g.group}</h3>
+            <ul class="tags" style="margin:0">{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+  <Cta />
+</Base>
+
+<style>
+  .skill { padding: 28px; }
+  .skill h3 { font-size: 24px; }
+  .skill-tag { font: 600 12px/1 var(--mono) !important; color: var(--accent) !important; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px !important; }
+  .skill-label { font: 600 11px/1 var(--mono) !important; text-transform: uppercase; color: var(--ink-3) !important; letter-spacing: .06em; margin: 6px 0 8px !important; }
+  .skill-triggers { margin: 0 0 14px; padding-left: 18px; color: var(--ink-2); font-size: 15px; font-style: italic; }
+  .toolbox { columns: 3 300px; column-gap: 16px; }
+  .toolbox .card { break-inside: avoid; margin-bottom: 16px; }
+  .toolbox h3 { font-size: 16px; margin-bottom: 12px; }
+</style>

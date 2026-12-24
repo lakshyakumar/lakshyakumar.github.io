@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import { SITE, url } from '../data/site'
+import { EDUCATION } from '../data/experience'
+
+const NOW = [
+  ['Working', 'Engineering consultant at Hoora: payments, ordering and mandate compliance as microservices.'],
+  ['Building', 'Capstok, a learning platform with 7,500+ challenges that plugs into your AI assistant.'],
+  ['Maintaining', 'Mjolnir, my open-source production-readiness audit.'],
+  ['Writing', 'Notes from production on this blog, also published on Medium.'],
+]
+const PREVIOUSLY = [
+  ['Payram & ZepaPay', 'Tech lead'],
+  ['Formidium', 'VP, Web3 & AI Solutions'],
+  ['Xalts', 'Backend engineer'],
+  ['Quadrant.io', 'Blockchain lead'],
+  ['Everledger', 'Concept engineer'],
+  ['Accenture', 'Software engineer'],
+]
+---
+<Base title="About" description="Lakshya Kumar: the engineer teams call when a system has to scale or survive production.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">About</p>
+      <h1>Hi, I’m Lakshya.</h1>
+      <p>I like the moment a system meets real load, and making sure it’s ready for it.</p>
+    </header>
+
+    <section style="padding-top:40px">
+      <div class="about-grid">
+        <div class="prose">
+          <p>
+            I’ve spent eight years building systems that move money: crypto payment rails, fiat on- and
+            off-ramps, tokenized funds, ledgers that regulators read. Lately I’ve also built AI agents
+            that sit inside those systems. Most of it was early-stage work. I join when there’s a
+            whiteboard and a deadline, and I stay until it’s running in production and someone else
+            can be on call for it.
+          </p>
+          <p>
+            Somewhere along the way I became the person teams call when things get serious. Sometimes
+            traffic is about to grow tenfold. Sometimes a launch is three weeks out and nobody is sure
+            the service will hold. Sometimes there was an incident last night and “restart it” was the
+            fix. I like those calls. They’re where engineering stops being opinion and becomes evidence.
+          </p>
+
+          <h2>What I actually do</h2>
+          <p>
+            I read the code and the traces before I say anything. Then I fix the things that will hurt
+            first. Usually that means a job that runs on every replica instead of once, a webhook with
+            no outbox, a rate limit each pod enforces on its own, or a deploy that drops requests. I
+            wrote the checklist down as <a href="https://github.com/lakshyakumar/mjolnir">Mjolnir</a>,
+            an open-source audit that returns WORTHY or NOT WORTHY with file-level evidence.
+          </p>
+          <p>
+            I’ve also led teams of up to 16 engineers, hiring, reviewing architecture and owning delivery,
+            and I’ve never stopped writing the Go, TypeScript and Python on the critical path. I think
+            the best tech leads can still ship the fix themselves.
+          </p>
+
+          <h2>How I got here</h2>
+          <p>
+            I studied computational mathematics at NIT Surathkal, then joined Accenture. There I
+            connected Kotak Mahindra Bank to the Ripple network and became a core contributor to{' '}
+            <a href="https://github.com/hyperledger/bevel">Hyperledger Bevel</a>, turning days of manual
+            blockchain setup into automated Kubernetes rollouts. That taught me to love infrastructure
+            that other people don’t have to think about.
+          </p>
+          <p>
+            After that came a run of startups. At Everledger I built provenance widgets for diamonds. At
+            Quadrant.io I scaled an EVM pipeline from one transaction at a time to 25,000+ a day. At
+            Xalts I built seedless smart-contract wallets for bank customers. At Formidium I was VP of
+            Web3 & AI, where we built a fund tokenization platform and a RAG assistant that cut analyst
+            research time by 60%. At Payram and ZepaPay I built crypto payment rails and a distributed
+            ledger from scratch.
+          </p>
+
+          <h2>Why I write</h2>
+          <p>
+            Most production lessons get learned at 3 AM and forgotten by the retro. I write them down so
+            that I remember them, and so the next team doesn’t have to learn them the same way.{' '}
+            <a href={url('blog/')}>Read the blog</a>, or <a href={url('play/mjolnir/')}>see if your service can lift Mjolnir</a>.
+          </p>
+        </div>
+
+        <aside>
+          <h4>Now</h4>
+          <ul>{NOW.map(([k, v]) => <li><strong>{k}:</strong> {v}</li>)}</ul>
+          <h4>Previously</h4>
+          <ul>{PREVIOUSLY.map(([c, r]) => <li><strong>{c}</strong> · {r}</li>)}</ul>
+          <h4>Open source</h4>
+          <ul>
+            <li><a href="https://github.com/hyperledger/bevel">Hyperledger Bevel</a> · core contributor</li>
+            <li><a href="https://github.com/lakshyakumar/mjolnir">Mjolnir</a> · author</li>
+            <li>Turbulent, Wallact, XlToDb · npm</li>
+          </ul>
+          <h4>Education</h4>
+          <ul>{EDUCATION.map((e) => <li>{e.degree}, {e.school}</li>)}</ul>
+          <h4>Elsewhere</h4>
+          <ul>
+            <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+            <li><a href={SITE.linkedin}>LinkedIn</a> · <a href={SITE.github}>GitHub</a> · <a href={SITE.medium}>Medium</a></li>
+            <li><a href={url(SITE.cv)}>Download CV (PDF)</a></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <Cta />
+</Base>

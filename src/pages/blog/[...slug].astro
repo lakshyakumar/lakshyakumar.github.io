@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import { SITE, url } from '../../data/site'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }))
+}
+
+const { post } = Astro.props
+const { Content } = await render(post)
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length
+const minutes = Math.max(1, Math.round(words / 230))
+const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+---
+<Base title={post.data.title} description={post.data.description} type="article" published={post.data.date} canonicalUrl={post.data.medium}>
+  <div class="wrap">
+    <!-- Plain, semantic <article> markup: Medium's "Import a story" reads this page directly. -->
+    <article class="article">
+      <header>
+        {post.data.draft && <p><span class="draft-flag">DRAFT: not published</span></p>}
+        <h1>{post.data.title}</h1>
+        <p class="dek">{post.data.description}</p>
+        <div class="meta">
+          <span>{SITE.name}</span>
+          <time datetime={post.data.date.toISOString()}>{date}</time>
+          <span>{minutes} min read</span>
+          {post.data.tags.length > 0 && <span>{post.data.tags.join(' · ')}</span>}
+        </div>
+        {post.data.medium && (
+          <p class="origin">Originally published on <a href={post.data.medium} rel="noopener">Medium ↗</a></p>
+        )}
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+      <footer class="post-foot">
+        <p>
+          I’m {SITE.name}. Teams bring me in when a system has to scale, or has to be audited before it
+          goes to production.
+        </p>
+        <p style="margin:0">
+          <a href={url('work/')}>See how I can help →</a> ·
+          <a href={url('play/mjolnir/')}>Can your service lift Mjolnir?</a> ·
+          <a href={url('blog/')}>More writing</a>
+        </p>
+      </footer>
+    </article>
+  </div>
+</Base>

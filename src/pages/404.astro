@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro'
+import { url } from '../data/site'
+---
+<Base title="Not found">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">404</p>
+      <h1>This page didn’t survive production.</h1>
+      <p>It may have moved when the site was redesigned.</p>
+      <div class="btns" style="margin-top:24px">
+        <a class="btn primary" href={url('')}>Home</a>
+        <a class="btn" href={url('blog/')}>Writing</a>
+        <a class="btn" href={url('projects/')}>Projects</a>
+      </div>
+    </header>
+  </div>
+</Base>

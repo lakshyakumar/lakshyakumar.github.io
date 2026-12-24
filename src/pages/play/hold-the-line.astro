@@ -1,0 +1,529 @@
+---
+import Base from '../../layouts/Base.astro'
+import { url } from '../../data/site'
+import { UPGRADES, WAVES, BUDGET, MAX_DOUBLES } from '../../scripts/holdtheline'
+
+const payload = JSON.stringify({ work: url('work/') })
+---
+<Base title="Hold the Line" description="Launch day for a payments API. Traffic climbs, dependencies fail, and you have a budget of real scaling fixes. Keep the SLO alive for 8 waves.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Play · 3 minutes</p>
+      <h1>Hold the Line</h1>
+      <p>
+        It’s launch day for your payments API. Traffic climbs, and the incidents I’ve been paged for
+        show up on schedule. Spend credits on real fixes and keep the service alive for {WAVES} waves.
+      </p>
+    </header>
+
+    <section style="padding-top:32px">
+      <div id="htl" class="htl card" data-payload={payload}>
+        <!-- Intro -->
+        <div class="h-screen h-intro" data-screen="intro">
+          <ol class="h-rules">
+            <li><b>Traffic ramps up over {WAVES} waves.</b> Each wave brings an incident: a flash sale, a slow provider, a deploy at peak.</li>
+            <li><b>Successful payments earn credits.</b> Spend them on fixes. Each one says what it really does; tap or hover to read it.</li>
+            <li><b>Lose if</b> failures burn the SLO error budget ({BUDGET.toLocaleString('en')} bad requests) or you double-charge {MAX_DOUBLES} customers.</li>
+          </ol>
+          <p class="muted h-keys">Keys: <kbd>1</kbd>–<kbd>9</kbd> buy · <kbd>Space</kbd> pause. Works with touch too.</p>
+          <button class="btn primary" data-action="start">Open the floodgates →</button>
+        </div>
+
+        <!-- Play -->
+        <div class="h-screen h-play" data-screen="play" hidden>
+          <div class="h-top">
+            <div class="h-wave">
+              <span class="h-wave-n"></span>
+              <b class="h-wave-name"></b>
+            </div>
+            <button class="h-pause" data-action="pause" aria-label="Pause">❚❚</button>
+          </div>
+          <div class="h-progress" aria-hidden="true"><span></span></div>
+
+          <dl class="h-hud">
+            <div><dt>Traffic</dt><dd data-hud="rps">0</dd><small>rps in</small></div>
+            <div><dt>p95</dt><dd data-hud="p95">0ms</dd><small>latency</small></div>
+            <div><dt>Errors</dt><dd data-hud="err">0%</dd><small>of requests</small></div>
+            <div><dt>Double charges</dt><dd data-hud="dbl">0/{MAX_DOUBLES}</dd><small>customers</small></div>
+            <div class="h-budget"><dt>SLO budget</dt><dd data-hud="budget">100%</dd><span class="h-meter"><span></span></span></div>
+          </dl>
+
+          <div class="h-sys">
+            <span class="h-pods" aria-label="Replicas"></span>
+            <span data-hud="db">DB 0%</span>
+            <span data-hud="queue"></span>
+          </div>
+
+          <div class="h-chart">
+            <canvas aria-label="Live chart of requests per second and p95 latency" role="img"></canvas>
+            <div class="h-legend"><span class="l-rps">rps</span><span class="l-p95">p95 latency</span><span class="l-slo">2s SLO</span></div>
+          </div>
+
+          <p class="h-alert" aria-live="polite"></p>
+
+          <div class="h-shop-head">
+            <h2>Fixes</h2>
+            <span class="h-credits" data-hud="credits">0 credits</span>
+          </div>
+          <div class="h-shop">
+            {UPGRADES.map((u, i) => (
+              <button class="h-up" data-buy={u.id} title={u.blurb}>
+                <span class="h-up-top"><kbd>{i + 1}</kbd><b>{u.name}</b><span class="h-cost">{u.cost}</span></span>
+                <span class="h-up-blurb">{u.blurb}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="h-paused" hidden>
+            <p><b>Paused</b></p>
+            <button class="btn primary" data-action="pause">Resume</button>
+          </div>
+        </div>
+
+        <!-- End -->
+        <div class="h-screen h-end" data-screen="end" hidden>
+          <p class="eyebrow h-end-label"></p>
+          <h2 class="h-end-title"></h2>
+          <p class="h-end-blurb"></p>
+          <dl class="h-stats"></dl>
+          <div class="h-debrief"></div>
+          <div class="btns" style="margin-top:22px">
+            <button class="btn primary" data-action="start">Play again</button>
+            <button class="btn" data-action="share">Copy result</button>
+            <a class="btn h-cta" href={url('work/')}>Launching for real? Let’s talk →</a>
+          </div>
+          <p class="muted h-note">
+            The model is simplified, but every incident here is one I’ve seen in production. Nothing
+            you do here leaves your browser.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .htl { max-width: 860px; padding: 28px; min-height: 460px; position: relative; scroll-margin-top: 72px; }
+  kbd { font: 600 11px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; background: var(--bg); color: var(--ink-2); }
+
+  .h-rules { margin: 0 0 18px; padding-left: 22px; font-size: 17px; color: var(--ink-2); display: grid; gap: 10px; max-width: 640px; }
+  .h-rules b { color: var(--ink); }
+  .h-keys { font-size: 14px; margin: 0 0 22px; }
+
+  .h-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .h-wave { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .h-wave-n { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+  .h-wave-name { font-size: 18px; line-height: 1.3; }
+  .h-pause { flex: none; width: 40px; height: 36px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; cursor: pointer; font: 600 12px/1 var(--mono); color: var(--ink-2); }
+  .h-pause:hover { border-color: var(--ink); color: var(--ink); }
+  .h-progress { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 12px 0 16px; }
+  .h-progress span { display: block; height: 100%; width: 0; background: var(--accent); }
+
+  .h-hud { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 0; }
+  .h-hud > div { background: var(--surface); padding: 10px 12px; min-width: 0; }
+  .h-hud dt { font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-hud dd { margin: 4px 0 0; font: 700 22px/1.1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .h-hud small { font-size: 12px; color: var(--ink-3); }
+  .h-hud dd.bad { color: var(--accent); }
+  .h-meter { display: block; height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .h-meter span { display: block; height: 100%; width: 100%; background: var(--ok); }
+  .h-meter span.low { background: var(--accent); }
+
+  .h-sys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 0 8px; font: 500 13px/1.4 var(--mono); color: var(--ink-2); }
+  .h-pods { display: inline-flex; gap: 4px; align-items: center; }
+  .h-pods :global(i) { width: 12px; height: 12px; border-radius: 3px; background: var(--ok); display: inline-block; }
+  .h-pods :global(i.hot) { background: #d97706; }
+  .h-pods :global(i.down) { background: var(--line); }
+  .h-pods :global(em) { font-style: normal; margin-left: 4px; }
+  .h-sys .bad { color: var(--accent); }
+
+  .h-chart { position: relative; }
+  .h-chart canvas { display: block; width: 100%; height: 110px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .h-legend { display: flex; gap: 14px; font: 500 12px/1 var(--mono); color: var(--ink-3); margin-top: 6px; }
+  .h-legend span::before { content: ''; display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 5px; background: var(--ink-2); }
+  .h-legend .l-p95::before { background: var(--accent); }
+  .h-legend .l-slo::before { background: repeating-linear-gradient(90deg, var(--ink-3) 0 3px, transparent 3px 6px); }
+
+  .h-alert { min-height: 3em; margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .h-alert.flash { animation: flash .6s ease-out; }
+  @keyframes flash { from { background: #ffd9c2; } to { background: var(--accent-soft); } }
+
+  .h-shop-head { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 10px; }
+  .h-shop-head h2 { font-size: 17px; margin: 0; }
+  .h-credits { font: 700 15px/1 var(--mono); color: var(--ok); font-variant-numeric: tabular-nums; }
+  .h-shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .h-up { text-align: left; font: inherit; padding: 10px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; touch-action: manipulation; }
+  .h-up:hover:not(:disabled), .h-up:focus-visible { border-color: var(--ink); }
+  .h-up-top { display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.25; }
+  .h-up-top b { flex: 1; min-width: 0; }
+  .h-cost { font: 700 13px/1 var(--mono); color: var(--ok); white-space: nowrap; }
+  .h-up-blurb { font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+  .h-up.poor { opacity: .55; }
+  .h-up.poor .h-cost { color: var(--ink-3); }
+  .h-up.owned { background: var(--bg); cursor: default; }
+  .h-up.owned .h-cost { color: var(--ink-3); }
+  .h-up.bought { animation: bought .5s ease-out; }
+  @keyframes bought { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 35%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+
+  .h-paused { position: absolute; inset: 0; background: color-mix(in srgb, var(--surface) 86%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius); z-index: 2; }
+  .h-paused[hidden] { display: none; }
+  .h-paused p { font-size: 20px; margin: 0 0 8px; }
+
+  .h-end-title { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 8px; }
+  .h-end-blurb { font-size: 17px; color: var(--ink-2); margin: 0 0 18px; max-width: 640px; }
+  .h-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 0 0 22px; }
+  .h-stats :global(div) { background: var(--surface); padding: 12px; }
+  .h-stats :global(dt) { font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  .h-stats :global(dd) { margin: 4px 0 0; font: 700 22px/1.1 var(--sans); }
+  .h-debrief :global(h3) { font-size: 16px; margin: 18px 0 8px; }
+  .h-debrief :global(ul) { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; }
+  .h-debrief :global(li) { margin-bottom: 8px; }
+  .h-debrief :global(li b) { color: var(--ink); }
+  .h-cta { border-color: var(--accent); color: var(--accent); }
+  .h-cta:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .h-note { font-size: 13px; margin: 20px 0 0; }
+
+  @media (max-width: 760px) {
+    .h-hud { grid-template-columns: repeat(3, 1fr); }
+    .h-hud .h-budget { grid-column: span 2; }
+    .h-shop { grid-template-columns: repeat(2, 1fr); }
+    .h-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .htl { padding: 16px; }
+    .h-hud > div { padding: 8px 9px; }
+    .h-hud dd { font-size: 18px; }
+    .h-hud small { display: none; }
+    .h-wave-name { font-size: 16px; }
+    .h-up { padding: 8px 9px; }
+    .h-up-top { font-size: 13px; }
+    .h-up-blurb { display: none; }
+    .h-hud dt { white-space: normal; }
+    .h-chart canvas { height: 72px; }
+    .h-up-top kbd { display: none; }
+    .h-alert { font-size: 14px; }
+    .h-end-title { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .h-alert.flash, .h-up.bought { animation: none; }
+  }
+</style>
+
+<script>
+  import {
+    UPGRADES, WAVE_INFO, WAVES, DURATION, BUDGET, MAX_DOUBLES, WAVE_LEN,
+    newState, step, buy, canBuy, costOf, byId, incidents, waveIndex,
+    type State, type UpgradeId,
+  } from '../../scripts/holdtheline'
+
+  const root = document.getElementById('htl')!
+  const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T
+  const params = new URLSearchParams(location.search)
+  // Test hook: ?speed=10 runs the clock 10× faster (used for headless play-throughs).
+  const SPEED = Math.min(50, Math.max(0.25, Number(params.get('speed')) || 1))
+  const TICK = 0.1 // seconds of game time per model step
+
+  let s: State = newState()
+  let running = false
+  let paused = false
+  let acc = 0
+  let last = 0
+  let raf = 0
+  let lastWave = -1
+  let lastHud = 0
+  let shareText = ''
+  const hist: { rps: number; p95: number }[] = [] // one sample per 0.5s of game time
+  let nextSample = 0
+
+  const show = (name: string) =>
+    root.querySelectorAll<HTMLElement>('.h-screen').forEach((el) => (el.hidden = el.dataset.screen !== name))
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  // Bring the game card to the top of the viewport (matters on phones, where the header pushes it down).
+  function intoView() {
+    const top = root.getBoundingClientRect().top
+    if (top < 0 || top > 80) root.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' })
+  }
+
+  // ── Alerts ──────────────────────────────────────────────────────────────
+  const alertEl = $('.h-alert')
+  function alert(msg: string) {
+    alertEl.textContent = msg
+    alertEl.classList.remove('flash'); void alertEl.offsetWidth; alertEl.classList.add('flash')
+  }
+
+  // ── Game loop ───────────────────────────────────────────────────────────
+  function start() {
+    s = newState()
+    hist.length = 0; nextSample = 0; acc = 0; lastWave = -1
+    running = true; paused = false
+    $('.h-paused').hidden = true
+    show('play')
+    intoView()
+    alert('Launch day. Traffic is live. Watch the numbers and buy fixes before they’re needed.')
+    renderHud(true)
+    last = performance.now()
+    cancelAnimationFrame(raf)
+    raf = requestAnimationFrame(frame)
+  }
+
+  function frame(now: number) {
+    if (!running) return
+    const real = Math.min(0.25, (now - last) / 1000) // clamp: a stalled tab shouldn't fast-forward
+    last = now
+    if (!paused) {
+      acc += real * SPEED
+      while (acc >= TICK && !s.over) {
+        step(s, TICK)
+        acc -= TICK
+        if (s.t >= nextSample) { hist.push({ rps: s.rps, p95: s.p95 }); nextSample += 0.5; if (hist.length > 120) hist.shift() }
+        onTick()
+      }
+    }
+    if (now - lastHud > 100 || s.over) { renderHud(); lastHud = now }
+    if (s.over) return finish()
+    raf = requestAnimationFrame(frame)
+  }
+
+  function onTick() {
+    const w = waveIndex(s.t)
+    if (w !== lastWave) {
+      lastWave = w
+      if (w > 0 || s.t > 1) alert(`Wave ${w + 1}: ${WAVE_INFO[w].name}. ${WAVE_INFO[w].hint}`)
+    }
+    if (s.messages.length) alert(s.messages.splice(0).pop()!)
+  }
+
+  function setPaused(p: boolean) {
+    if (!running) return
+    paused = p
+    $('.h-paused').hidden = !p
+    $('.h-pause').setAttribute('aria-label', p ? 'Resume' : 'Pause')
+    if (!p) last = performance.now()
+    if (p) ($('.h-paused .btn') as HTMLButtonElement).focus({ preventScroll: true })
+  }
+
+  // ── HUD ─────────────────────────────────────────────────────────────────
+  const fmt = (n: number) => Math.round(n).toLocaleString('en')
+  function setHud(key: string, text: string, bad = false) {
+    const el = root.querySelector<HTMLElement>(`[data-hud="${key}"]`)!
+    el.textContent = text
+    el.classList.toggle('bad', bad)
+  }
+
+  function renderHud(force = false) {
+    const w = waveIndex(s.t)
+    $('.h-wave-n').textContent = `Wave ${w + 1}/${WAVES}`
+    $('.h-wave-name').textContent = WAVE_INFO[w].name
+    $<HTMLElement>('.h-progress span').style.width = `${Math.min(100, (s.t / DURATION) * 100)}%`
+    setHud('rps', fmt(s.rps))
+    setHud('p95', s.p95 >= 1000 ? `${(s.p95 / 1000).toFixed(1)}s` : `${fmt(s.p95)}ms`, s.p95 > 2000)
+    setHud('err', `${(s.errRate * 100).toFixed(s.errRate < 0.1 ? 1 : 0)}%`, s.errRate > 0.01)
+    setHud('dbl', `${Math.floor(s.doubles)}/${MAX_DOUBLES}`, s.doubles >= 1)
+    const left = Math.max(0, 1 - s.failed / BUDGET)
+    setHud('budget', `${Math.round(left * 100)}%`, left < 0.3)
+    const meter = $<HTMLElement>('.h-meter span')
+    meter.style.width = `${left * 100}%`
+    meter.classList.toggle('low', left < 0.3)
+    setHud('credits', `${fmt(s.credits)} credits`)
+    setHud('db', `DB ${Math.round(s.dbUtil * 100)}%`, s.dbUtil > 0.95)
+    setHud('queue', s.owned.queue ? `queue ${s.lag < 1 ? '<1' : Math.round(s.lag)}s behind` : '', s.lag > 25)
+
+    // Pods: one square each; restarting pod greyed out during the deploy; amber when hot.
+    const ev = incidents(s.t)
+    const pods = $('.h-pods')
+    if (pods.childElementCount !== s.replicas + 1 || force) {
+      pods.replaceChildren(...Array.from({ length: s.replicas }, () => document.createElement('i')))
+      const label = document.createElement('em'); pods.append(label)
+    }
+    const hot = s.errRate > 0.02
+    pods.querySelectorAll('i').forEach((el, k) => {
+      el.className = ev.deploy && k === Math.floor((s.t * 2) % s.replicas) ? 'down' : hot ? 'hot' : ''
+    })
+    pods.querySelector('em')!.textContent = `${s.replicas} pod${s.replicas > 1 ? 's' : ''}`
+    pods.setAttribute('aria-label', `${s.replicas} replicas`)
+
+    // Shop state.
+    root.querySelectorAll<HTMLButtonElement>('.h-up').forEach((b) => {
+      const id = b.dataset.buy as UpgradeId
+      const owned = !byId[id].repeatable && !!s.owned[id]
+      b.classList.toggle('owned', owned)
+      b.classList.toggle('poor', !owned && !canBuy(s, id))
+      b.setAttribute('aria-disabled', String(owned || !canBuy(s, id)))
+      b.querySelector('.h-cost')!.textContent = owned ? '✓ on' : id === 'replica' && s.replicas >= 8 ? 'max' : String(costOf(s, id))
+    })
+    drawChart()
+  }
+
+  // ── Chart: rps and p95 sparkline on one canvas, two scales ──────────────
+  const canvas = $<HTMLCanvasElement>('.h-chart canvas')
+  const ctx = canvas.getContext('2d')!
+  const css = getComputedStyle(document.documentElement)
+  const col = (v: string, fb: string) => css.getPropertyValue(v).trim() || fb
+  function drawChart() {
+    const dpr = window.devicePixelRatio || 1
+    const w = canvas.clientWidth, h = canvas.clientHeight
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, w, h)
+    const pad = 8, n = 120
+    const x = (i: number) => pad + (i / (n - 1)) * (w - pad * 2)
+    const maxRps = Math.max(500, ...hist.map((d) => d.rps)) * 1.1
+    const maxP95 = 4000
+    const yR = (v: number) => h - pad - (v / maxRps) * (h - pad * 2)
+    const yP = (v: number) => h - pad - (Math.min(v, maxP95) / maxP95) * (h - pad * 2)
+    // 2s SLO line on the latency scale.
+    ctx.strokeStyle = col('--ink-3', '#7a7f8a'); ctx.lineWidth = 1; ctx.setLineDash([3, 3])
+    ctx.beginPath(); ctx.moveTo(pad, yP(2000)); ctx.lineTo(w - pad, yP(2000)); ctx.stroke(); ctx.setLineDash([])
+    ctx.fillStyle = col('--ink-3', '#7a7f8a'); ctx.font = '10px ui-monospace, monospace'; ctx.fillText('p95 2s', pad + 2, yP(2000) - 4)
+    const line = (get: (d: { rps: number; p95: number }) => number, y: (v: number) => number, color: string) => {
+      if (hist.length < 2) return
+      const off = n - hist.length
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'
+      ctx.beginPath()
+      hist.forEach((d, i) => (i ? ctx.lineTo(x(off + i), y(get(d))) : ctx.moveTo(x(off + i), y(get(d)))))
+      ctx.stroke()
+    }
+    line((d) => d.rps, yR, col('--ink-2', '#474b55'))
+    line((d) => d.p95, yP, col('--accent', '#c2410c'))
+  }
+
+  // ── Buying ──────────────────────────────────────────────────────────────
+  function tryBuy(id: UpgradeId) {
+    if (!running || paused || s.over) return
+    const btn = root.querySelector<HTMLElement>(`[data-buy="${id}"]`)!
+    if (buy(s, id)) {
+      btn.classList.remove('bought'); void btn.offsetWidth; btn.classList.add('bought')
+      alert(id === 'replica' ? `Replica ${s.replicas} is up. ${byId.replica.blurb}` : `${byId[id].name} is live. ${byId[id].blurb}`)
+      renderHud()
+    } else {
+      const owned = !byId[id].repeatable && s.owned[id]
+      alert(owned ? `${byId[id].name} is already on. ${byId[id].blurb}` : `${byId[id].name} costs ${costOf(s, id)} credits. ${byId[id].blurb}`)
+    }
+  }
+
+  // ── End screen ──────────────────────────────────────────────────────────
+  // Which fix would have prevented each kind of failure.
+  const FIX_FOR: Record<string, { what: string; fix: UpgradeId[] }> = {
+    capacity: { what: 'requests rejected because pods were full', fix: ['replica', 'queue'] },
+    quota: { what: 'charges throttled by the provider for exceeding its quota', fix: ['limiter'] },
+    provider: { what: 'requests failed while the provider was slow', fix: ['breaker', 'queue'] },
+    database: { what: 'requests failed on an overloaded ledger database', fix: ['shard', 'archive'] },
+    deploy: { what: 'in-flight requests dropped by the deploy', fix: ['graceful'] },
+    expired: { what: 'queued payments that waited too long and expired', fix: ['replica', 'breaker'] },
+    slow: { what: 'requests that succeeded but took over 2s', fix: ['breaker', 'queue'] },
+  }
+  const DOUBLE_FIX: Record<string, { what: string; fix: UpgradeId }> = {
+    cron: { what: 'payouts settled twice because the cron ran on every pod', fix: 'leader' },
+    retry: { what: 'customers charged twice when clients retried a timed-out charge', fix: 'idem' },
+  }
+
+  function finish() {
+    running = false
+    const won = s.over === 'win'
+    const wavesCleared = won ? WAVES : waveIndex(s.t)
+    const left = Math.max(0, Math.round((1 - s.failed / BUDGET) * 100))
+    const doubles = Math.floor(s.doubles)
+    const avail = (s.served / Math.max(1, s.served + s.failed)) * 100
+    const title = won ? 'You held the line.' : s.over === 'doubles' ? 'Finance froze payouts.' : 'SLO budget exhausted.'
+    const blurb = won
+      ? `Launch day survived with ${left}% of the error budget left. That’s the job: not zero incidents, but none that reach the customer.`
+      : s.over === 'doubles'
+        ? `You hit ${MAX_DOUBLES} double charges in wave ${wavesCleared + 1}. Capacity doesn’t matter much once customers are being charged twice.`
+        : `The error budget ran out in wave ${wavesCleared + 1} (${WAVE_INFO[wavesCleared].name}). The fixes below are what would have held it.`
+
+    $('.h-end-label').textContent = won ? 'Outcome · survived' : 'Outcome · outage'
+    $('.h-end-title').textContent = title
+    $('.h-end-blurb').textContent = blurb
+
+    const stats: [string, string][] = [
+      ['Waves', `${wavesCleared}/${WAVES}`],
+      ['Payments served', fmt(s.served)],
+      ['Availability', `${avail.toFixed(avail > 99.9 ? 2 : 1)}%`],
+      ['Double charges', String(doubles)],
+    ]
+    const dl = $('.h-stats')
+    dl.replaceChildren(...stats.map(([k, v]) => {
+      const d = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd')
+      dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d
+    }))
+
+    // Debrief: what saved you (your purchases) and what hurt (failure causes you never fixed).
+    const deb = $('.h-debrief')
+    deb.replaceChildren()
+    const list = (heading: string, items: [string, string][]) => {
+      if (!items.length) return
+      const h = document.createElement('h3'); h.textContent = heading
+      const ul = document.createElement('ul')
+      for (const [b, t] of items) { const li = document.createElement('li'); const el = document.createElement('b'); el.textContent = `${b}: `; li.append(el, t); ul.append(li) }
+      deb.append(h, ul)
+    }
+    const bought = [...new Set(s.purchases.map((p) => p.id))]
+    const saved: [string, string][] = bought.map((id) => [id === 'replica' ? `${s.replicas} replicas` : byId[id].name, byId[id].saved])
+    if (won) list('What actually saved you', saved)
+
+    const hurt: [string, string][] = []
+    for (const [k, v] of Object.entries(s.cause).sort((a, b) => b[1] - a[1])) {
+      if (v < 20 || !FIX_FOR[k]) continue
+      const missing = FIX_FOR[k].fix.filter((id) => (id === 'replica' ? s.replicas < 4 : !s.owned[id])).map((id) => (id === 'replica' ? 'More replicas' : byId[id].name))
+      hurt.push([`${fmt(v)} ${FIX_FOR[k].what}`, missing.length ? `${missing.join(' or ')} would have helped.` : 'You had the fix, but it came late or capacity was short.'])
+    }
+    for (const [k, v] of Object.entries(s.doubleCause)) {
+      if (v < 1) continue
+      const f = DOUBLE_FIX[k].fix
+      hurt.push([`${Math.floor(v)} ${DOUBLE_FIX[k].what}`, s.owned[f] ? `${byId[f].name} arrived after the damage.` : `${byId[f].name} prevents this.`])
+    }
+    list(won ? 'What still cost you' : 'What took you down', hurt.slice(0, 5))
+    if (!won) list('What helped', saved)
+    if (!bought.length) list('What helped', [['Nothing', 'You didn’t buy a single fix. Launch day doesn’t wait.']])
+
+    shareText = won
+      ? `I held the line: survived ${WAVES}/${WAVES} waves of a payments launch with ${left}% SLO budget left and ${doubles} double charges. ${location.origin}${location.pathname}`
+      : `My payments API went down in wave ${wavesCleared + 1}/${WAVES} (${WAVE_INFO[wavesCleared].name}). ${title} ${location.origin}${location.pathname}`
+    show('end')
+    intoView()
+    $<HTMLButtonElement>('.h-end [data-action="start"]').focus({ preventScroll: true })
+  }
+
+  // ── Input ───────────────────────────────────────────────────────────────
+  root.addEventListener('click', async (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action],[data-buy]')
+    if (!el) return
+    if (el.dataset.buy) return tryBuy(el.dataset.buy as UpgradeId)
+    const action = el.dataset.action
+    if (action === 'start') start()
+    else if (action === 'pause') setPaused(!paused)
+    else if (action === 'share') {
+      try { await navigator.clipboard.writeText(shareText); el.textContent = 'Copied ✓' }
+      catch { el.textContent = 'Copy failed' }
+      setTimeout(() => (el.textContent = 'Copy result'), 1800)
+    }
+  })
+
+  // Hover / focus on a fix shows its explanation in the alert line too (useful for keyboard users).
+  root.addEventListener('focusin', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-buy]')
+    if (b && running && e.target instanceof HTMLElement && e.target.matches(':focus-visible')) {
+      const u = byId[b.dataset.buy as UpgradeId]; alertEl.textContent = `${u.name} (${costOf(s, u.id)}): ${u.blurb}`
+    }
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const intro = !$('[data-screen="intro"]').hidden
+    if (intro && e.key === 'Enter') { e.preventDefault(); start(); return }
+    if (!running) return
+    if (e.key === ' ' || e.key === 'p' || (e.key === 'Escape' && paused)) { e.preventDefault(); setPaused(!paused); return }
+    const n = Number(e.key)
+    if (n >= 1 && n <= UPGRADES.length) { e.preventDefault(); tryBuy(UPGRADES[n - 1].id) }
+  })
+
+  // Pause when the tab is hidden; the player resumes explicitly.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running && !paused) setPaused(true) })
+  window.addEventListener('resize', () => { if (running) drawChart() })
+
+  if (params.has('speed') || params.has('test')) {
+    ;(window as any).__htl = { state: () => s, buy: tryBuy, start, pause: setPaused, WAVE_LEN }
+  }
+</script>

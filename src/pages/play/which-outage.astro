@@ -1,0 +1,250 @@
+---
+import Base from '../../layouts/Base.astro'
+import { url } from '../../data/site'
+
+// "Which outage are you?" A light personality quiz. Every answer adds a point to one outage
+// archetype; the archetype with the most points wins (ties go to the earlier one in RESULTS).
+type Key = 'cron' | 'stampede' | 'lock' | 'slow' | 'retry' | 'webhook'
+
+const QUESTIONS: { q: string; a: [string, Key][] }[] = [
+  { q: 'Monday morning, 200 unread emails. You…', a: [
+    ['Reply to all of them at exactly 9:00:00', 'stampede'],
+    ['Answer each one twice, to be safe', 'cron'],
+    ['Click “mark all as read” until it works', 'retry'],
+    ['Block your whole calendar so nobody can book anything', 'lock'],
+  ] },
+  { q: 'A teammate asks you for a review. You…', a: [
+    ['Do a thorough review, then forget to tell them', 'webhook'],
+    ['Wait for another team to review it first', 'slow'],
+    ['Review it once on each of your three devices', 'cron'],
+    ['Put it on hold, which holds up their whole afternoon', 'lock'],
+  ] },
+  { q: 'The office coffee machine is empty. You…', a: [
+    ['Press the button every two seconds until coffee appears', 'retry'],
+    ['Wait thirty seconds. Then thirty more. Then thirty more.', 'slow'],
+    ['Arrive to check at the same moment as everyone else', 'stampede'],
+    ['Refill it, and tell nobody', 'webhook'],
+  ] },
+  { q: 'Your favourite part of a project is…', a: [
+    ['Doing the same thing on a schedule, reliably, everywhere', 'cron'],
+    ['Being the one thing everyone else is waiting on', 'slow'],
+    ['When the timer goes off and everything happens at once', 'stampede'],
+    ['Getting it done quietly, with no fuss and no announcement', 'webhook'],
+  ] },
+  { q: 'Under pressure, you…', a: [
+    ['Try again. Harder. Immediately.', 'retry'],
+    ['Lock yourself in a room until it’s finished', 'lock'],
+    ['Wait on someone else’s answer while a queue forms behind you', 'slow'],
+    ['Turn up to the same meeting three times', 'cron'],
+  ] },
+  { q: 'Your friends would describe you as…', a: [
+    ['Persistent', 'retry'],
+    ['Reliable, eventually', 'slow'],
+    ['All in, all at once', 'stampede'],
+    ['Calm on the outside', 'lock'],
+  ] },
+  { q: 'You’ve finished the task. Next you…', a: [
+    ['Move on. Telling people is someone else’s job.', 'webhook'],
+    ['Do it again, in case', 'cron'],
+    ['Tell everyone at exactly the same moment', 'stampede'],
+    ['Keep the meeting room booked for another 22 minutes', 'lock'],
+  ] },
+  { q: 'Your ideal holiday…', a: [
+    ['The same itinerary every day at the same time', 'cron'],
+    ['Somewhere with slow Wi-Fi. Everyone can wait.', 'slow'],
+    ['Leaving without setting an out-of-office', 'webhook'],
+    ['Rebooking the flight until one works', 'retry'],
+  ] },
+]
+
+const RESULTS: Record<Key, { name: string; you: string; real: string; fix: string; link: string; linkLabel: string }> = {
+  cron: {
+    name: 'The Cron Job That Runs Five Times',
+    you: 'Dependable to a fault. If something needs doing, you’ll do it, and so will every copy of you. Nobody has ever had to remind you of anything, though they have occasionally had to refund it.',
+    real: 'Scale a service to several replicas and a scheduler inside each one fires on every tick. I’ve seen it cause a duplicate charge in the first week of a payments rollout.',
+    fix: 'Leader election (Postgres advisory locks work well) plus work that’s safe to repeat.',
+    link: 'fixes/#correctness', linkLabel: 'See the fix',
+  },
+  stampede: {
+    name: 'The Cache Stampede',
+    you: 'Calm and efficient almost all of the time, until the moment you aren’t. Then you are everyone, everywhere, all at once, every five minutes on the dot.',
+    real: 'A cached value expires for every request at the same instant and they all recompute it together. Database CPU goes from 8% to 94% on a timer.',
+    fix: 'Add jitter to expiry times and let one request rebuild while the rest wait for it.',
+    link: 'fixes/#database-queries', linkLabel: 'See the fix',
+  },
+  lock: {
+    name: 'The Silent Index Lock',
+    you: 'Everything looks fine from the outside. Reads are great. Meanwhile, behind the scenes, you’re quietly holding up everyone who needs to get something done, and no alarm goes off.',
+    real: 'A plain CREATE INDEX on a 40-million-row table blocked every write for 22 minutes while reads, and every dashboard, looked healthy.',
+    fix: 'Build indexes CONCURRENTLY, block the dangerous form in CI, and alert on the write path on its own.',
+    link: 'blog/from-12-users-to-100000/', linkLabel: 'Read the build log',
+  },
+  slow: {
+    name: 'The Slow Third Party',
+    you: 'You’re not down, you’re just… thinking. Everyone who depends on you waits politely, holding a connection open, until there are no connections left for anyone.',
+    real: 'An email provider went from 100 ms to 30 seconds, and because it was called on the request path, the whole site went down with it.',
+    fix: 'Timeouts and circuit breakers on every outbound call, and slow side effects moved to a queue.',
+    link: 'fixes/#failure-isolation', linkLabel: 'See the fixes',
+  },
+  retry: {
+    name: 'The Retry Storm',
+    you: 'You never give up. When something fails, you try again right away, and so does everyone else. The moment the struggling service gets back up, you knock it straight back over.',
+    real: 'When a provider recovered, every failed job retried at the same moment and took it down again.',
+    fix: 'Exponential backoff with jitter, a cap on attempts, and a dead-letter queue for the jobs that will never succeed.',
+    link: 'fixes/#correctness', linkLabel: 'See the fix',
+  },
+  webhook: {
+    name: 'The Webhook That Never Arrived',
+    you: 'You did the work. It’s committed. It’s done. You just didn’t tell anyone, and now three people are refreshing a dashboard waiting for you.',
+    real: 'The database commit succeeded and the notification send failed, so merchants never heard their payment had cleared.',
+    fix: 'A transactional outbox for sending and an idempotent inbox for receiving.',
+    link: 'fixes/#correctness', linkLabel: 'See the fix',
+  },
+}
+
+const payload = JSON.stringify({
+  questions: QUESTIONS,
+  results: Object.fromEntries(Object.entries(RESULTS).map(([k, r]) => [k, { ...r, link: url(r.link) }])),
+  order: Object.keys(RESULTS),
+})
+---
+<Base title="Which outage are you?" description="A one-minute personality quiz for engineers. Find your outage twin, and the real fix for it.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Play · 1 minute</p>
+      <h1>Which outage are you?</h1>
+      <p>Eight questions about your working life. One outage that is secretly you, and the real fix for it.</p>
+    </header>
+
+    <section style="padding-top:32px">
+      <div id="quiz" class="quiz card" data-payload={payload}>
+        <div data-screen="intro">
+          <p class="q-emoji" aria-hidden="true">🔥</p>
+          <p>Answer with the mouse or press <kbd>1</kbd>–<kbd>4</kbd>. No wrong answers, only incidents.</p>
+          <button class="btn primary" data-action="start">Find my outage →</button>
+        </div>
+        <div data-screen="question" hidden>
+          <div class="q-top"><span class="q-count"></span><button class="q-link" data-action="back">← Back</button></div>
+          <div class="q-bar"><span></span></div>
+          <h2 class="q-q"></h2>
+          <div class="q-opts"></div>
+        </div>
+        <div data-screen="result" hidden>
+          <p class="eyebrow">You are…</p>
+          <h2 class="r-name"></h2>
+          <p class="r-you"></p>
+          <div class="r-real">
+            <p><b>Your real-world twin.</b> <span class="r-realtext"></span></p>
+            <p><b>The fix.</b> <span class="r-fix"></span></p>
+          </div>
+          <div class="btns">
+            <a class="btn primary r-link" href="#">See the fix</a>
+            <button class="btn" data-action="share">Copy result</button>
+            <button class="btn" data-action="start">Take it again</button>
+          </div>
+          <p class="muted r-more">
+            Want to know if your service is actually having one of these?{' '}
+            <a href={url('play/mjolnir/')}>Run the Mjolnir check</a> or <a href={url('work/')}>talk to me</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .quiz { max-width: 760px; padding: 36px; min-height: 360px; }
+  .q-emoji { font-size: 52px; line-height: 1; margin: 0 0 14px; }
+  kbd { font: 600 12px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--bg); }
+  .q-top { display: flex; justify-content: space-between; align-items: center; font: 500 13px/1 var(--mono); color: var(--ink-3); margin-bottom: 10px; }
+  .q-link { background: none; border: 0; color: var(--ink-3); font: 14px var(--sans); cursor: pointer; }
+  .q-link:hover { color: var(--accent); }
+  .q-bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 26px; }
+  .q-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .q-q { font-size: 24px; line-height: 1.3; margin: 0 0 22px; }
+  .q-opts { display: grid; gap: 10px; }
+  .q-opts button { text-align: left; font: 16px/1.4 var(--sans); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: flex; gap: 12px; align-items: center; }
+  .q-opts button:hover, .q-opts button:focus-visible { border-color: var(--ink); background: var(--surface); }
+  .r-name { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 14px; }
+  .r-you { font-size: 18px; color: var(--ink-2); }
+  .r-real { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; margin: 20px 0 24px; font-size: 15.5px; color: var(--ink-2); }
+  .r-real p { margin: 0 0 10px; }
+  .r-real b { color: var(--ink); }
+  .r-more { font-size: 14px; margin-top: 22px; }
+  @media (max-width: 600px) { .quiz { padding: 24px; } .q-q { font-size: 20px; } .r-name { font-size: 28px; } }
+</style>
+
+<script>
+  type R = { name: string; you: string; real: string; fix: string; link: string; linkLabel: string }
+  const root = document.getElementById('quiz')!
+  const { questions, results, order } = JSON.parse(root.dataset.payload!) as {
+    questions: { q: string; a: [string, string][] }[]; results: Record<string, R>; order: string[]
+  }
+  const $ = (s: string) => root.querySelector(s) as HTMLElement
+  const show = (n: string) => root.querySelectorAll<HTMLElement>('[data-screen]').forEach((el) => (el.hidden = el.dataset.screen !== n))
+  let picks: string[] = []
+  let i = 0
+  let shareText = ''
+
+  function renderQ() {
+    const q = questions[i]
+    $('.q-count').textContent = `${i + 1} / ${questions.length}`
+    $('.q-bar span').style.width = `${(i / questions.length) * 100}%`
+    $('.q-q').textContent = q.q
+    ;($('[data-action="back"]') as HTMLElement).style.visibility = i ? 'visible' : 'hidden'
+    const opts = $('.q-opts')
+    opts.replaceChildren(...q.a.map(([label, key], n) => {
+      const b = document.createElement('button')
+      b.dataset.pick = key
+      const k = document.createElement('kbd')
+      k.textContent = String(n + 1)
+      b.append(k, label)
+      return b
+    }))
+    show('question')
+    ;(opts.firstElementChild as HTMLElement).focus({ preventScroll: true })
+  }
+
+  function renderResult() {
+    const score: Record<string, number> = {}
+    picks.forEach((k) => (score[k] = (score[k] ?? 0) + 1))
+    const best = order.reduce((a, b) => ((score[b] ?? 0) > (score[a] ?? 0) ? b : a))
+    const r = results[best]
+    $('.r-name').textContent = r.name
+    $('.r-you').textContent = r.you
+    $('.r-realtext').textContent = r.real
+    $('.r-fix').textContent = r.fix
+    const link = $('.r-link') as HTMLAnchorElement
+    link.href = r.link
+    link.textContent = `${r.linkLabel} →`
+    shareText = `I’m “${r.name}”. Which outage are you? ${location.href}`
+    show('result')
+  }
+
+  function pick(key: string) {
+    picks[i] = key
+    if (++i < questions.length) renderQ()
+    else renderResult()
+  }
+
+  root.addEventListener('click', async (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-pick],[data-action]')
+    if (!el) return
+    if (el.dataset.pick) return pick(el.dataset.pick)
+    if (el.dataset.action === 'start') { picks = []; i = 0; renderQ() }
+    else if (el.dataset.action === 'back' && i > 0) { i--; renderQ() }
+    else if (el.dataset.action === 'share') {
+      try { await navigator.clipboard.writeText(shareText); el.textContent = 'Copied ✓' } catch { el.textContent = 'Copy failed' }
+      setTimeout(() => (el.textContent = 'Copy result'), 1800)
+    }
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (!$('[data-screen="intro"]').hidden && e.key === 'Enter') { e.preventDefault(); picks = []; i = 0; renderQ(); return }
+    if ($('[data-screen="question"]').hidden) return
+    const n = Number(e.key)
+    if (n >= 1 && n <= 4) { e.preventDefault(); pick(questions[i].a[n - 1][1]) }
+    else if (e.key === 'Backspace' && i > 0) { e.preventDefault(); i--; renderQ() }
+  })
+</script>

@@ -1,0 +1,539 @@
+---
+import Base from '../../layouts/Base.astro'
+import { SITE, url } from '../../data/site'
+import { INCIDENTS } from '../../data/oncall'
+
+const COST = { clue: 2, wrong: 6, rollout: 3 }
+const payload = JSON.stringify({ incidents: INCIDENTS, cost: COST, work: url('work/'), email: SITE.email })
+---
+<Base title="On-Call at 3 AM" description="The pager goes off. Read the alert, the logs, the metrics and the trace, find the root cause and ship the fix. Eight real production incidents.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Play · 10 minutes</p>
+      <h1>On-Call at 3 AM</h1>
+      <p>
+        The pager goes off. Find the root cause, ship the fix, go back to sleep. Every incident here
+        is one I’ve fixed in production.
+      </p>
+    </header>
+
+    <section style="padding-top:32px">
+      <div id="oncall" class="oc card" data-payload={payload}>
+        <p class="sr-only" aria-live="polite" data-live></p>
+
+        <!-- Intro -->
+        <div class="oc-screen" data-screen="intro">
+          <div class="oc-pager oc-pager-demo" aria-hidden="true">
+            <span class="oc-dot"></span><b>PAGER</b><span>SEV-1</span><span>you</span><span class="oc-pager-t">03:00</span>
+          </div>
+          <h2 class="oc-h">You’re on call tonight.</h2>
+          <p class="oc-lede">{INCIDENTS.length} incidents, easiest first. Your score is the total time to resolve them (MTTR), in minutes since each page.</p>
+          <ul class="oc-rules">
+            <li><b>The alert is free.</b> Logs, metrics and the trace cost <b>+{COST.clue} min</b> each to inspect.</li>
+            <li><b>Pick the root cause</b>, then <b>pick the fix</b>. Each wrong pick costs <b>+{COST.wrong} min</b>.</li>
+            <li>Rolling out the fix takes <b>{COST.rollout} min</b>. Good on-call reads less and guesses less.</li>
+          </ul>
+          <p class="oc-keys"><kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>I</kbd> inspect next clue · <kbd>Enter</kbd> continue</p>
+          <button class="btn primary" data-action="start">Acknowledge the page →</button>
+        </div>
+
+        <!-- Incident -->
+        <div class="oc-screen" data-screen="incident" hidden>
+          <div class="oc-pager" data-pager aria-hidden="true"></div>
+          <div class="oc-top">
+            <span data-count></span>
+            <span class="oc-clock"><span class="oc-bump" data-bump></span><b data-mins>0</b> min since page · <span data-clock>03:00</span></span>
+          </div>
+          <div class="oc-bar"><span data-bar></span></div>
+
+          <div class="oc-alert">
+            <p class="oc-alert-meta"><span class="oc-sev" data-sev></span><code data-service></code></p>
+            <h2 class="oc-alert-title" data-alert></h2>
+            <p class="oc-alert-ctx" data-context></p>
+          </div>
+
+          <div class="oc-clues" data-clues></div>
+
+          <div class="oc-ask">
+            <h3 class="oc-ask-h" data-ask></h3>
+            <div class="oc-opts" data-opts></div>
+          </div>
+        </div>
+
+        <!-- Debrief -->
+        <div class="oc-screen" data-screen="debrief" hidden>
+          <p class="eyebrow" data-d-eyebrow></p>
+          <h2 class="oc-h"><span class="oc-ok">Resolved</span> in <span data-d-mins></span> min</h2>
+          <p class="oc-breakdown" data-d-breakdown></p>
+          <div class="oc-debrief">
+            <h3>Root cause</h3>
+            <p data-d-cause></p>
+            <h3>The fix I shipped</h3>
+            <p data-d-fix></p>
+          </div>
+          <div class="btns">
+            <button class="btn primary" data-action="next"></button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="oc-screen" data-screen="summary" hidden>
+          <p class="eyebrow">Shift over · <span data-s-clock></span></p>
+          <p class="oc-total"><b data-s-total></b> min</p>
+          <p class="oc-total-sub" data-s-sub></p>
+          <h2 class="oc-rank" data-s-rank></h2>
+          <p class="oc-lede" data-s-blurb></p>
+          <ol class="oc-table" data-s-table></ol>
+          <div class="btns">
+            <a class="btn primary" href={url('work/')}>Want me on your pager? →</a>
+            <button class="btn" data-action="copy">Copy result</button>
+            <button class="btn" data-action="start">Play again</button>
+          </div>
+          <p class="oc-note">
+            Service names, log lines and numbers are made up. The root causes and fixes are real incidents
+            from payments and Web3 systems I’ve worked on. Nothing you do here leaves your browser.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .oc { max-width: 860px; padding: 32px; min-height: 480px; position: relative; scroll-margin-top: 76px; }
+  .oc :is(.oc-chart-t, .oc-trace-t, .oc-trace-note, .oc-alert-ctx, .oc-alert-meta, .oc-lede, .oc-keys, .oc-breakdown, .oc-total, .oc-total-sub, .oc-note) { color: inherit; margin: 0; font-size: inherit; }
+  .oc .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .oc kbd { font: 600 12px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--bg); color: var(--ink); }
+
+  /* Pager banner */
+  .oc .oc-pager { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 600 12px/1 var(--mono); letter-spacing: .06em; color: #fff; background: var(--ink); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
+  .oc .oc-pager b { color: #fff; }
+  .oc .oc-pager span:not(.oc-dot):not(.oc-pager-t)::before { content: '·'; margin-right: 10px; color: #8a8d96; }
+  .oc .oc-pager-t { margin-left: auto; color: #b9b6ae; font-weight: 500; }
+  .oc .oc-dot { width: 8px; height: 8px; border-radius: 50%; background: #f97316; box-shadow: 0 0 0 0 rgba(249, 115, 22, .7); animation: ping 1.4s ease-out infinite; }
+  .oc .oc-pager.ring { animation: drop .45s cubic-bezier(.2, .9, .3, 1.2) both, buzz .09s linear .45s 6; }
+  @keyframes drop { from { transform: translateY(-16px); opacity: 0 } to { transform: none; opacity: 1 } }
+  @keyframes buzz { 0%, 100% { transform: translateX(0) } 50% { transform: translateX(2px) } }
+  @keyframes ping { to { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0) } }
+
+  .oc .oc-h { font-size: 28px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 10px; }
+  .oc .oc-lede { font-size: 17px; color: var(--ink-2) !important; margin-bottom: 16px !important; max-width: 640px; }
+  .oc .oc-rules { margin: 0 0 18px; padding-left: 20px; color: var(--ink-2); font-size: 15.5px; }
+  .oc .oc-rules li { margin-bottom: 6px; }
+  .oc .oc-keys { font-size: 14px; color: var(--ink-3) !important; margin-bottom: 22px !important; }
+
+  /* Incident header */
+  .oc .oc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 500 13px/1.3 var(--mono); color: var(--ink-3); margin-bottom: 10px; }
+  .oc .oc-clock { position: relative; text-align: right; }
+  .oc .oc-clock b { color: var(--ink); font-size: 15px; }
+  .oc .oc-bump { position: absolute; right: 0; bottom: 100%; font-weight: 700; color: var(--accent); opacity: 0; pointer-events: none; }
+  .oc .oc-bump.show { animation: bump 1.1s ease-out; }
+  @keyframes bump { 0% { opacity: 0; transform: translateY(6px) } 20% { opacity: 1; transform: none } 80% { opacity: 1 } 100% { opacity: 0; transform: translateY(-6px) } }
+  .oc .oc-bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 22px; }
+  .oc .oc-bar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+
+  .oc .oc-alert { border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--accent-soft); border-radius: 8px; padding: 16px 18px; margin-bottom: 18px; }
+  .oc .oc-alert-meta { display: flex; gap: 10px; align-items: center; margin-bottom: 8px !important; }
+  .oc .oc-sev { font: 700 11px/1 var(--mono); letter-spacing: .06em; color: #fff; background: var(--accent); border-radius: 4px; padding: 4px 6px; }
+  .oc .oc-alert-meta code { font-size: 13px; color: var(--ink-2); }
+  .oc .oc-alert-title { font-size: 20px; line-height: 1.3; margin: 0 0 6px; }
+  .oc .oc-alert-ctx { font-size: 15px; color: var(--ink-2) !important; }
+
+  /* Clue panels */
+  .oc .oc-clues { display: grid; gap: 10px; margin-bottom: 24px; }
+  .oc .oc-panel { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+  .oc .oc-panel-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 600 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .oc .oc-panel-h span:last-child { text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .oc .oc-panel.locked .oc-panel-h { border-bottom: 0; }
+  .oc .oc-panel.open { animation: open .35s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+  .oc .oc-inspect { font: 500 13px var(--sans); color: var(--ink); background: var(--surface); border: 1px dashed var(--ink-3); border-radius: 6px; padding: 6px 10px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .oc .oc-inspect:hover, .oc .oc-inspect:focus-visible { border-style: solid; border-color: var(--accent); color: var(--accent); }
+
+  .oc .oc-logs { margin: 0; padding: 10px 0; font: 12.5px/1.55 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .oc .oc-log { display: block; padding: 1px 14px; border-left: 3px solid transparent; transition: background-color .6s ease .5s, border-color .6s ease .5s; }
+  .oc .oc-log .t { color: var(--ink-3); }
+  .oc .oc-log .s { color: #6b6f7a; }
+  .oc .oc-log .lv-WARN { color: #a16207; font-weight: 600; }
+  .oc .oc-log .lv-ERROR { color: #b91c1c; font-weight: 600; }
+  .oc .oc-log .lv-INFO { color: var(--ok); }
+  .oc .lit .oc-log.tell, .oc .lit .oc-stat.tell, .oc .lit .oc-span.tell { background: color-mix(in srgb, #f59e0b 14%, transparent); border-left-color: #f59e0b; }
+
+  .oc .oc-metrics { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; padding: 14px; align-items: center; }
+  .oc .oc-chart-t { font-size: 13px; color: var(--ink-2); margin-bottom: 6px !important; }
+  .oc .oc-chart { position: relative; }
+  .oc .oc-chart svg { display: block; width: 100%; height: 84px; }
+  .oc .oc-chart .lbl { position: absolute; font: 500 10.5px/1 var(--mono); color: var(--ink-3); background: color-mix(in srgb, var(--surface) 85%, transparent); padding: 1px 3px; white-space: nowrap; }
+  .oc .oc-stats { display: grid; gap: 2px; margin: 0; }
+  .oc .oc-stat { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 5px 8px; border-left: 3px solid transparent; border-radius: 2px; transition: background-color .6s ease .5s, border-color .6s ease .5s; }
+  .oc .oc-stat dt { color: var(--ink-2); }
+  .oc .oc-stat dd { margin: 0; font: 600 13px/1.5 var(--mono); color: var(--ink); text-align: right; }
+
+  .oc .oc-trace { padding: 12px 14px; }
+  .oc .oc-trace-t { font: 500 12.5px/1.4 var(--mono); color: var(--ink-2); margin-bottom: 8px !important; }
+  .oc .oc-span { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; align-items: center; padding: 3px 6px; border-left: 3px solid transparent; transition: background-color .6s ease .5s, border-color .6s ease .5s; }
+  .oc .oc-span-n { font: 12px/1.4 var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .oc .oc-span-track { position: relative; height: 16px; }
+  .oc .oc-span-bar { position: absolute; top: 3px; height: 10px; min-width: 3px; border-radius: 2px; background: #94a3b8; }
+  .oc .oc-span.err .oc-span-bar { background: #dc2626; }
+  .oc .oc-span-d { position: absolute; top: 0; font: 11px/16px var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .oc .oc-span-d.in { color: #fff; font-weight: 600; }
+  .oc .oc-trace-note { font-size: 13.5px; color: var(--ink-2) !important; margin-top: 8px !important; }
+
+  /* Options */
+  .oc .oc-ask-h { font-size: 18px; margin: 0 0 12px; }
+  .oc .oc-ask-h small { display: block; font: 500 13px/1.4 var(--sans); color: var(--ok); margin-bottom: 6px; }
+  .oc .oc-opts { display: grid; gap: 10px; }
+  .oc .oc-opt { text-align: left; font: 15.5px/1.45 var(--sans); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+  .oc .oc-opt kbd { flex: none; margin-top: 1px; }
+  .oc .oc-opt:hover:not(:disabled), .oc .oc-opt:focus-visible { border-color: var(--ink); background: var(--surface); }
+  .oc .oc-opt:disabled { cursor: default; }
+  .oc .oc-opt.wrong { color: var(--ink-3); background: var(--surface); border-style: dashed; }
+  .oc .oc-opt.wrong .why { display: block; color: #b91c1c; font-size: 14px; margin-top: 4px; }
+  .oc .oc-opt.wrong > span > span:first-child { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+  .oc .oc-opt.wrong.shake { animation: shake .3s ease-in-out; }
+  @keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+
+  /* Debrief + summary */
+  .oc .oc-ok { color: var(--ok); }
+  .oc .oc-breakdown { font: 500 13px/1.6 var(--mono); color: var(--ink-3) !important; margin-bottom: 20px !important; }
+  .oc .oc-debrief { border-left: 3px solid var(--accent); padding: 2px 0 2px 18px; margin-bottom: 26px; max-width: 680px; }
+  .oc .oc-debrief h3 { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 14px 0 8px; }
+  .oc .oc-debrief h3:first-child { margin-top: 4px; }
+  .oc .oc-debrief p { margin: 0; font-size: 16.5px; color: var(--ink-2); line-height: 1.6; }
+  .oc .oc-total { font: 700 56px/1 var(--sans); letter-spacing: -.03em; margin: 4px 0 6px !important; }
+  .oc .oc-total b { font-weight: 700; }
+  .oc .oc-total-sub { font: 500 13px/1.5 var(--mono); color: var(--ink-3) !important; margin-bottom: 18px !important; }
+  .oc .oc-rank { font-size: 26px; margin: 0 0 6px; color: var(--accent); }
+  .oc .oc-table { list-style: none; margin: 4px 0 24px; padding: 0; border-top: 1px solid var(--line); }
+  .oc .oc-table li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
+  .oc .oc-table .n { font: 500 13px/1.6 var(--mono); color: var(--ink-3); }
+  .oc .oc-table .m { font: 600 13px/1.6 var(--mono); color: var(--ink); text-align: right; white-space: nowrap; }
+  .oc .oc-table .d { display: block; font: 12px/1.5 var(--mono); color: var(--ink-3); }
+  .oc .oc-note { font-size: 13px; color: var(--ink-3) !important; margin-top: 22px !important; max-width: 640px; }
+
+  @media (max-width: 640px) {
+    .oc { padding: 18px; }
+    .oc .oc-h { font-size: 23px; }
+    .oc .oc-pager { gap: 8px; font-size: 11px; padding: 10px 12px; }
+    .oc .oc-pager span:not(.oc-dot):not(.oc-pager-t)::before { margin-right: 8px; }
+    .oc .oc-pager-t { display: none; }
+    .oc .oc-alert { padding: 14px; }
+    .oc .oc-alert-title { font-size: 18px; }
+    .oc .oc-metrics { grid-template-columns: 1fr; }
+    .oc .oc-logs { font-size: 11.5px; }
+    .oc .oc-log { padding: 2px 10px; }
+    .oc .oc-span { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .oc .oc-span-n { font-size: 11px; }
+    .oc .oc-opt { font-size: 15px; padding: 11px 12px; }
+    .oc .oc-total { font-size: 46px; }
+    .oc .oc-top { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .oc *, .oc *::before { animation: none !important; transition: none !important; }
+    .oc .oc-bump.show { opacity: 1; }
+  }
+</style>
+
+<script>
+  import type { Incident, Option } from '../../data/oncall'
+
+  type Result = { mins: number; clues: number; wrong: number }
+  const root = document.getElementById('oncall')!
+  const { incidents, cost, work } = JSON.parse(root.dataset.payload!) as {
+    incidents: Incident[]
+    cost: { clue: number; wrong: number; rollout: number }
+    work: string
+  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const CLUES = ['logs', 'metrics', 'trace'] as const
+  const CLUE_LABEL = { logs: 'Logs', metrics: 'Metrics', trace: 'Trace' }
+
+  // ── State (memory only) ────────────────────────────────────────────────
+  let li = 0
+  let mins = 0
+  let clues = 0
+  let wrong = 0
+  let phase: 'cause' | 'fix' = 'cause'
+  let opts: Option[] = []
+  let results: Result[] = []
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector(s) as T
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const say = (msg: string) => { $('[data-live]').textContent = msg }
+  const elapsed = () => results.reduce((a, r) => a + r.mins, 0)
+  const clock = (m: number) => { const t = 180 + m; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
+  const show = (name: string) => root.querySelectorAll<HTMLElement>('.oc-screen').forEach((el) => (el.hidden = el.dataset.screen !== name))
+  function shuffle<T>(a: T[]): T[] {
+    const b = a.slice()
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] }
+    return b
+  }
+  function restartAnim(el: HTMLElement, cls: string) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls) }
+  function focusFirst(sel: string) { root.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }) }
+  function scrollToGame() {
+    const top = root.getBoundingClientRect().top
+    if (top < 0 || top > window.innerHeight * 0.4) root.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+  }
+
+  // ── Clue rendering ─────────────────────────────────────────────────────
+  function renderLogs(inc: Incident) {
+    return `<pre class="oc-logs">${inc.logs
+      .map((l) => `<span class="oc-log${l.tell ? ' tell' : ''}"><span class="t">${esc(l.t)}</span> <span class="s">${esc(l.src)}</span> <span class="lv-${l.lvl}">${l.lvl}</span> ${esc(l.msg)}</span>`)
+      .join('')}</pre>`
+  }
+
+  function renderMetrics(inc: Incident) {
+    const m = inc.metrics
+    const W = 300, H = 84, pad = 6
+    const max = Math.max(...m.points, m.limit?.value ?? 0) * 1.12
+    const x = (i: number) => (i / (m.points.length - 1)) * W
+    const y = (v: number) => H - pad - (v / max) * (H - pad * 2)
+    const pts = m.points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+    const area = `0,${H} ${pts} ${W},${H}`
+    let extra = '', labels = ''
+    if (m.limit) {
+      const ly = y(m.limit.value)
+      extra += `<line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="#7a7f8a" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" />`
+      labels += `<span class="lbl" style="left:2px;top:${Math.max(0, (ly / H) * 100 - 16)}%">${esc(m.limit.label)}</span>`
+    }
+    if (m.marker) {
+      const mx = x(m.marker.at)
+      extra += `<line x1="${mx}" x2="${mx}" y1="0" y2="${H}" stroke="#c2410c" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />`
+      const right = mx / W > 0.6
+      labels += `<span class="lbl" style="top:0;${right ? `right:${100 - (mx / W) * 100 + 1}%` : `left:${(mx / W) * 100 + 1}%`}">${esc(m.marker.label)}</span>`
+    }
+    const last = m.points.length - 1
+    const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(m.title)}: ${m.points.join(', ')}">
+      <polygon points="${area}" fill="color-mix(in srgb, #c2410c 10%, transparent)" />
+      ${extra}
+      <polyline points="${pts}" fill="none" stroke="#c2410c" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+      <circle cx="${x(last)}" cy="${y(m.points[last])}" r="3" fill="#c2410c" />
+    </svg>`
+    const stats = m.stats.map((s) => `<div class="oc-stat${s.tell ? ' tell' : ''}"><dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd></div>`).join('')
+    return `<div class="oc-metrics"><div><p class="oc-chart-t">${esc(m.title)}</p><div class="oc-chart">${svg}${labels}</div></div><dl class="oc-stats">${stats}</dl></div>`
+  }
+
+  function renderTrace(inc: Incident) {
+    const t = inc.trace
+    const end = Math.max(...t.spans.map((s) => s.start + s.dur))
+    const fmt = (d: number) => (t.unit === 's' ? `${d < 1 ? d.toFixed(2) : +d.toFixed(1)} s` : `${d.toLocaleString('en-US')} ms`)
+    const rows = t.spans.map((s) => {
+      const left = (s.start / end) * 100
+      const width = (s.dur / end) * 100
+      // Duration label: after the bar if there's room, inside a long bar, otherwise before it.
+      const d = left + width <= 72
+        ? `<span class="oc-span-d" style="left:calc(${left + width}% + 4px)">${fmt(s.dur)}</span>`
+        : width >= 40
+          ? `<span class="oc-span-d in" style="right:calc(${100 - left - width}% + 4px)">${fmt(s.dur)}</span>`
+          : `<span class="oc-span-d" style="right:calc(${100 - left}% + 4px)">${fmt(s.dur)}</span>`
+      return `<div class="oc-span${s.tell ? ' tell' : ''}${s.err ? ' err' : ''}">
+        <span class="oc-span-n" style="padding-left:${s.depth * 12}px" title="${esc(s.name)}">${esc(s.name)}</span>
+        <span class="oc-span-track"><span class="oc-span-bar" style="left:${left}%;width:${width}%"></span>${d}</span>
+      </div>`
+    }).join('')
+    return `<div class="oc-trace"><p class="oc-trace-t">${esc(t.title)}</p>${rows}<p class="oc-trace-note">${esc(t.note)}</p></div>`
+  }
+
+  function renderClues() {
+    const inc = incidents[li]
+    const body = { logs: renderLogs, metrics: renderMetrics, trace: renderTrace }
+    $('[data-clues]').innerHTML = CLUES.map((c, k) => {
+      if (k < clues) {
+        return `<div class="oc-panel" data-panel="${c}"><div class="oc-panel-h"><span>${CLUE_LABEL[c]}</span><span>inspected</span></div>${body[c](inc)}</div>`
+      }
+      const next = k === clues
+      return `<div class="oc-panel locked"><div class="oc-panel-h"><span>${CLUE_LABEL[c]}</span>${
+        next
+          ? `<button class="oc-inspect" data-action="inspect">Inspect (+${cost.clue} min) <kbd>I</kbd></button>`
+          : `<span>locked</span>`
+      }</div></div>`
+    }).join('')
+  }
+
+  function inspect() {
+    if (clues >= CLUES.length || $('[data-screen="incident"]').hidden) return
+    clues++
+    addTime(cost.clue)
+    renderClues()
+    const panel = root.querySelector<HTMLElement>(`[data-panel="${CLUES[clues - 1]}"]`)!
+    panel.classList.add('open')
+    // The telling line lights up a beat after the panel opens.
+    requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('lit')))
+    say(`${CLUE_LABEL[CLUES[clues - 1]]} inspected. Plus ${cost.clue} minutes.`)
+    if (clues < CLUES.length) focusFirst('.oc-inspect')
+    else focusFirst('.oc-opt:not(:disabled)')
+  }
+
+  // ── Timer ─────────────────────────────────────────────────────────────
+  function addTime(m: number) {
+    mins += m
+    $('[data-mins]').textContent = String(mins)
+    $('[data-clock]').textContent = clock(elapsed() + mins)
+    const bump = $('[data-bump]')
+    bump.textContent = `+${m}`
+    restartAnim(bump, 'show')
+  }
+
+  // ── Options ───────────────────────────────────────────────────────────
+  function renderOptions() {
+    const inc = incidents[li]
+    opts = shuffle(phase === 'cause' ? inc.causes : inc.fixes)
+    $('[data-ask]').innerHTML = phase === 'cause'
+      ? 'What’s the root cause?'
+      : `<small>✓ Root cause found.</small>What do you ship?`
+    $('[data-opts]').innerHTML = opts
+      .map((o, k) => `<button class="oc-opt" data-pick="${k}"><kbd>${k + 1}</kbd><span><span>${esc(o.text)}</span></span></button>`)
+      .join('')
+  }
+
+  function pick(k: number) {
+    const o = opts[k]
+    const btn = root.querySelector<HTMLButtonElement>(`[data-pick="${k}"]`)
+    if (!o || !btn || btn.disabled) return
+    if (!o.correct) {
+      wrong++
+      addTime(cost.wrong)
+      btn.disabled = true
+      btn.classList.add('wrong')
+      const why = document.createElement('span')
+      why.className = 'why'
+      why.textContent = `+${cost.wrong} min. ${o.why ?? 'Not this one.'}`
+      btn.lastElementChild!.append(why)
+      restartAnim(btn, 'shake')
+      say(`Wrong. Plus ${cost.wrong} minutes. ${o.why ?? ''}`)
+      focusFirst('.oc-opt:not(:disabled)')
+      return
+    }
+    if (phase === 'cause') {
+      phase = 'fix'
+      renderOptions()
+      say('Root cause found. Now pick the fix.')
+      focusFirst('.oc-opt')
+      $('.oc-ask').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
+      return
+    }
+    resolve()
+  }
+
+  // ── Flow ──────────────────────────────────────────────────────────────
+  function start() {
+    li = 0
+    results = []
+    loadIncident()
+  }
+
+  function loadIncident() {
+    const inc = incidents[li]
+    mins = 0; clues = 0; wrong = 0; phase = 'cause'
+    const startAt = clock(elapsed())
+    const pager = $('[data-pager]')
+    pager.innerHTML = `<span class="oc-dot"></span><b>PAGER</b><span>${inc.sev}</span><span>${esc(inc.service)}</span><span class="oc-pager-t">${startAt}</span>`
+    $('[data-count]').textContent = `Incident ${li + 1} / ${incidents.length}`
+    $('[data-bar]').style.width = `${(li / incidents.length) * 100}%`
+    $('[data-mins]').textContent = '0'
+    $('[data-clock]').textContent = startAt
+    $('[data-sev]').textContent = inc.sev
+    $('[data-service]').textContent = inc.service
+    $('[data-alert]').textContent = inc.alert
+    $('[data-context]').textContent = inc.context
+    renderClues()
+    renderOptions()
+    show('incident')
+    restartAnim(pager, 'ring')
+    scrollToGame()
+    say(`Page. ${inc.sev}, ${inc.service}. ${inc.alert}`)
+    focusFirst('.oc-inspect')
+  }
+
+  function resolve() {
+    const inc = incidents[li]
+    addTime(cost.rollout)
+    results.push({ mins, clues, wrong })
+    const parts = [`${clues} clue${clues === 1 ? '' : 's'} × ${cost.clue}`, `${wrong} wrong pick${wrong === 1 ? '' : 's'} × ${cost.wrong}`, `rollout ${cost.rollout}`]
+    $('[data-d-eyebrow]').textContent = `Incident ${li + 1} / ${incidents.length} · ${inc.service} · ${clock(elapsed())}`
+    $('[data-d-mins]').textContent = String(mins)
+    $('[data-d-breakdown]').textContent = `${parts.join(' + ')} = ${mins} min`
+    $('[data-d-cause]').textContent = inc.debrief.cause
+    $('[data-d-fix]').textContent = inc.debrief.fix
+    const last = li === incidents.length - 1
+    $('[data-action="next"]').textContent = last ? 'End the shift →' : 'Back to sleep… until the next page →'
+    show('debrief')
+    scrollToGame()
+    say(`Resolved in ${mins} minutes.`)
+    focusFirst('[data-action="next"]')
+  }
+
+  const RANKS = [
+    { max: 4.5, title: 'Incident Commander', blurb: 'You read the evidence and went straight to the cause. Teams want you holding the pager.' },
+    { max: 7, title: 'Senior On-Call', blurb: 'Fast, careful, and rarely fooled by the first suspect. Most of these would have been closed before standup.' },
+    { max: 10, title: 'Steady Hand', blurb: 'You got there every time, with a detour or two. The fixes are what matter, and you shipped the right ones.' },
+    { max: 14, title: 'Night-Shift Regular', blurb: 'Plenty of guessing, but every incident closed. Read the trace earlier; it usually names the suspect.' },
+    { max: Infinity, title: 'Pager Rookie', blurb: 'Rough night. Everyone has one. The debriefs are the useful part: each is a pattern that will come back.' },
+  ]
+
+  let shareText = ''
+  function summary() {
+    const total = elapsed()
+    const avg = total / incidents.length
+    const rank = RANKS.find((r) => avg <= r.max)!
+    const totalClues = results.reduce((a, r) => a + r.clues, 0)
+    const totalWrong = results.reduce((a, r) => a + r.wrong, 0)
+    $('[data-s-clock]').textContent = clock(total)
+    $('[data-s-total]').textContent = String(total)
+    $('[data-s-sub]').textContent = `total MTTR · ${avg.toFixed(1)} min per incident · ${totalClues} clues · ${totalWrong} wrong picks`
+    $('[data-s-rank]').textContent = rank.title
+    $('[data-s-blurb]').textContent = rank.blurb
+    $('[data-s-table]').innerHTML = results
+      .map((r, k) => `<li><span class="n">${String(k + 1).padStart(2, '0')}</span><span>${esc(incidents[k].alert)}<span class="d">${esc(incidents[k].service)} · ${r.clues} clue${r.clues === 1 ? '' : 's'} · ${r.wrong} wrong</span></span><span class="m">${r.mins} min</span></li>`)
+      .join('')
+    $('[data-bar]').style.width = '100%'
+    shareText = `On-Call at 3 AM: ${incidents.length} production incidents resolved in ${total} min of pager time (${avg.toFixed(1)} min each). Rank: ${rank.title}. ${location.href}`
+    show('summary')
+    scrollToGame()
+    say(`Shift over. Total ${total} minutes. Rank: ${rank.title}.`)
+    focusFirst('.oc-screen[data-screen="summary"] .btn.primary')
+  }
+
+  async function copy(el: HTMLElement) {
+    try {
+      await navigator.clipboard.writeText(shareText)
+      el.textContent = 'Copied ✓'
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = shareText
+      ta.style.position = 'fixed'; ta.style.opacity = '0'
+      document.body.append(ta); ta.select()
+      const ok = document.execCommand('copy')
+      ta.remove()
+      el.textContent = ok ? 'Copied ✓' : 'Copy failed'
+    }
+    setTimeout(() => (el.textContent = 'Copy result'), 1800)
+  }
+
+  // ── Input ─────────────────────────────────────────────────────────────
+  root.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action],[data-pick]')
+    if (!el) return
+    if (el.dataset.pick) return pick(Number(el.dataset.pick))
+    const a = el.dataset.action
+    if (a === 'start') start()
+    else if (a === 'inspect') inspect()
+    else if (a === 'next') { if (++li < incidents.length) loadIncident(); else summary() }
+    else if (a === 'copy') copy(el)
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const screen = root.querySelector<HTMLElement>('.oc-screen:not([hidden])')?.dataset.screen
+    const onButton = (e.target as HTMLElement).closest?.('button, a, input, textarea')
+    if (e.key === 'Enter' && !onButton) {
+      if (screen === 'intro') { e.preventDefault(); start() }
+      else if (screen === 'debrief') { e.preventDefault(); $('[data-action="next"]').click() }
+      return
+    }
+    if (screen !== 'incident') return
+    if (/^[1-4]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key) - 1) }
+    else if (e.key === 'i' || e.key === 'I') { e.preventDefault(); inspect() }
+  })
+</script>

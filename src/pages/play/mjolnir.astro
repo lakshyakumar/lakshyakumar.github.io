@@ -1,0 +1,218 @@
+---
+import Base from '../../layouts/Base.astro'
+import { SITE, url } from '../../data/site'
+
+// "Can your service lift Mjolnir?" A 12-question production-readiness check.
+// Answers: 1 = yes (2 pts), 2 = partly (1 pt), 3 = no / not sure (0 pts).
+const QUESTIONS = [
+  { area: 'Failure isolation', q: 'Does every outbound call (database, cache, third-party API) have an explicit timeout?', fix: 'Set a timeout on every client. A call with no timeout ties up a worker until the dependency recovers.' },
+  { area: 'Failure isolation', q: 'Do calls to flaky dependencies go through a circuit breaker?', fix: 'Wrap outbound calls in breakers so a slow dependency fails fast instead of taking your API down with it.' },
+  { area: 'Correctness', q: 'Are retries limited to idempotent operations, with backoff and jitter?', fix: 'Retry only what is safe to repeat, with exponential backoff and jitter, so retries don’t pile onto a struggling dependency.' },
+  { area: 'Correctness', q: 'Do state-changing endpoints (payments, orders, transfers) accept an idempotency key?', fix: 'Add idempotency keys end to end so a network blip and a retry can’t create two charges.' },
+  { area: 'Correctness', q: 'If you scale to 5 replicas, do your scheduled jobs still run exactly once?', fix: 'Elect a leader per job, for example with Postgres advisory locks, so cron doesn’t run on every pod.' },
+  { area: 'Correctness', q: 'Are outgoing events sent through an outbox, and are incoming webhooks deduplicated?', fix: 'Use a transactional outbox for sends and an idempotent inbox for receives. That way webhooks are never lost and never processed twice.' },
+  { area: 'Load', q: 'Is your rate limit enforced across all replicas, not per pod?', fix: 'Move to a shared limiter, such as a Redis token bucket, and decide deliberately whether it fails open or closed.' },
+  { area: 'Deploys', q: 'On SIGTERM, does the service drain in-flight work within a bounded time before exiting?', fix: 'Add graceful shutdown: stop accepting work, drain with a deadline, and tear down in reverse order.' },
+  { area: 'Deploys', q: 'Are schema migrations versioned and applied before the new code starts?', fix: 'Run versioned migrations as a deploy pre-hook so new code never meets an old schema.' },
+  { area: 'Deploys', q: 'Are liveness and readiness separate, with readiness checking real dependencies?', fix: 'Split the probes. Liveness checks the process; readiness checks it can do work. Keep probes out of the rate limiter.' },
+  { area: 'Observability', q: 'Can you follow one request across services, the database and the cache using a trace ID?', fix: 'Add OpenTelemetry with trace-context propagation, and put the trace ID in every structured log line.' },
+  { area: 'Observability', q: 'Do alerts fire on what users feel (errors, latency, failed payments) rather than on CPU?', fix: 'Alert on RED metrics and business metrics. Page on symptoms, not causes, so on-call only wakes up for real faults.' },
+]
+
+const payload = JSON.stringify({ questions: QUESTIONS, email: SITE.email, work: url('work/') })
+---
+<Base title="Can your service lift Mjolnir?" description="A 2-minute production-readiness check. 12 questions, one verdict: WORTHY or NOT WORTHY.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Play · 2 minutes</p>
+      <h1>Can your service lift Mjolnir? <span aria-hidden="true">⚒</span></h1>
+      <p>
+        Twelve questions from the checklist I use in production audits. Answer honestly about one
+        service. Only the worthy can lift the hammer.
+      </p>
+    </header>
+
+    <section style="padding-top:32px">
+      <div id="game" class="game card" data-payload={payload}>
+        <div class="g-screen" data-screen="intro">
+          <p class="g-hammer" aria-hidden="true">⚒</p>
+          <p>Pick one service you own. For each question, press <kbd>1</kbd> yes, <kbd>2</kbd> partly or <kbd>3</kbd> no / not sure.</p>
+          <button class="btn primary" data-action="start">Grab the handle →</button>
+        </div>
+
+        <div class="g-screen" data-screen="question" hidden>
+          <div class="g-top">
+            <span class="g-area"></span>
+            <span class="g-count"></span>
+          </div>
+          <div class="g-bar"><span></span></div>
+          <h2 class="g-q"></h2>
+          <div class="g-opts">
+            <button class="g-opt" data-answer="2"><kbd>1</kbd> Yes, and I could show you</button>
+            <button class="g-opt" data-answer="1"><kbd>2</kbd> Partly, or only in some places</button>
+            <button class="g-opt" data-answer="0"><kbd>3</kbd> No, or I’m not sure</button>
+          </div>
+          <div class="g-nav">
+            <button class="g-link" data-action="back">← Back</button>
+            <button class="g-link" data-action="restart">Start over</button>
+          </div>
+        </div>
+
+        <div class="g-screen" data-screen="result" hidden>
+          <p class="g-hammer g-lift" aria-hidden="true">⚒</p>
+          <p class="eyebrow g-verdict-label">Verdict</p>
+          <h2 class="g-verdict"></h2>
+          <p class="g-score"></p>
+          <p class="g-blurb"></p>
+          <div class="g-gaps"></div>
+          <div class="btns" style="margin-top:20px">
+            <a class="btn primary g-mail" href="#">Get a real audit ↗</a>
+            <button class="btn" data-action="share">Copy result</button>
+            <button class="btn" data-action="restart">Try another service</button>
+          </div>
+          <p class="muted g-note">
+            Your answers stay in your browser. Nothing is sent anywhere. The full 19-item checklist is
+            open source: <a href="https://github.com/lakshyakumar/mjolnir">Mjolnir on GitHub</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .game { max-width: 760px; padding: 36px; min-height: 420px; }
+  .g-hammer { font-size: 56px; line-height: 1; margin: 0 0 16px; }
+  .g-lift { animation: lift 1.1s ease-out both; }
+  .g-lift.fail { animation: strain .5s ease-in-out 3; }
+  @keyframes lift { from { transform: translateY(24px) rotate(-20deg); opacity: .3 } to { transform: none; opacity: 1 } }
+  @keyframes strain { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) rotate(-4deg) } 75% { transform: translateX(4px) rotate(4deg) } }
+  kbd { font: 600 12px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--bg); }
+  .g-top { display: flex; justify-content: space-between; font: 500 13px/1 var(--mono); color: var(--ink-3); margin-bottom: 10px; }
+  .g-area { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  .g-bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 28px; }
+  .g-bar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .g-q { font-size: 24px; line-height: 1.3; margin: 0 0 24px; min-height: 2.6em; }
+  .g-opts { display: grid; gap: 10px; }
+  .g-opt { text-align: left; font: 16px/1.4 var(--sans); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: flex; gap: 12px; align-items: center; }
+  .g-opt:hover, .g-opt:focus-visible { border-color: var(--ink); background: var(--surface); }
+  .g-nav { display: flex; justify-content: space-between; margin-top: 22px; }
+  .g-link { background: none; border: 0; color: var(--ink-3); font: 14px var(--sans); cursor: pointer; padding: 4px 0; }
+  .g-link:hover { color: var(--accent); }
+  .g-verdict { font-size: 40px; letter-spacing: -.02em; margin: 0 0 6px; }
+  .g-score { font: 600 15px/1.4 var(--mono); color: var(--ink-3); margin: 0 0 14px; }
+  .g-blurb { font-size: 17px; color: var(--ink-2); }
+  .g-gaps h3 { font-size: 16px; margin: 24px 0 10px; }
+  .g-gaps ol { padding-left: 20px; margin: 0; color: var(--ink-2); font-size: 15px; }
+  .g-gaps li { margin-bottom: 10px; }
+  .g-gaps li b { color: var(--ink); }
+  .g-note { font-size: 13px; margin-top: 22px; }
+  @media (max-width: 600px) { .game { padding: 24px; } .g-q { font-size: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .g-lift, .g-lift.fail { animation: none; } }
+</style>
+
+<script>
+  type Q = { area: string; q: string; fix: string }
+  const root = document.getElementById('game')!
+  const { questions, email, work } = JSON.parse(root.dataset.payload!) as { questions: Q[]; email: string; work: string }
+  const answers: number[] = []
+  let i = 0
+
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T
+  const show = (name: string) =>
+    root.querySelectorAll<HTMLElement>('.g-screen').forEach((el) => (el.hidden = el.dataset.screen !== name))
+
+  function renderQuestion() {
+    const q = questions[i]
+    $('.g-area').textContent = q.area
+    $('.g-count').textContent = `${i + 1} / ${questions.length}`
+    $<HTMLElement>('.g-bar span').style.width = `${(i / questions.length) * 100}%`
+    $('.g-q').textContent = q.q
+    ;($('.g-link[data-action="back"]') as HTMLButtonElement).style.visibility = i === 0 ? 'hidden' : 'visible'
+    show('question')
+    $<HTMLButtonElement>('.g-opt').focus({ preventScroll: true })
+  }
+
+  function verdict(pct: number) {
+    if (pct >= 90) return { v: 'WORTHY', b: 'The hammer rises. This service is ready for real traffic. Write down what you did and keep it in CI so it stays that way.', ok: true }
+    if (pct >= 65) return { v: 'ALMOST WORTHY', b: 'The hammer moves, but it doesn’t come off the ground. The basics are there; the gaps below are what your first big incident will find.', ok: false }
+    return { v: 'NOT WORTHY', b: 'The hammer doesn’t budge, yet. That’s normal for a young service, but fix the gaps below before traffic finds them for you.', ok: false }
+  }
+
+  let shareText = ''
+  function renderResult() {
+    const score = answers.reduce((a, b) => a + b, 0)
+    const max = questions.length * 2
+    const pct = Math.round((score / max) * 100)
+    const { v, b, ok } = verdict(pct)
+    $('.g-verdict').textContent = v
+    $('.g-score').textContent = `${score} / ${max} · ${pct}% production-ready`
+    $('.g-blurb').textContent = b
+    const hammer = $('.g-hammer.g-lift')
+    hammer.classList.toggle('fail', !ok)
+    // restart the animation
+    hammer.style.animation = 'none'; void (hammer as HTMLElement).offsetWidth; hammer.style.animation = ''
+
+    // Worst answers first, at most five.
+    const gaps = questions
+      .map((q, k) => ({ q, a: answers[k] }))
+      .filter((x) => x.a < 2)
+      .sort((x, y) => x.a - y.a)
+      .slice(0, 5)
+    const gapsEl = $('.g-gaps')
+    gapsEl.replaceChildren()
+    if (gaps.length) {
+      const h = document.createElement('h3')
+      h.textContent = gaps.length === 1 ? 'Fix this next' : `Fix these next (${gaps.length} most urgent)`
+      const ol = document.createElement('ol')
+      for (const g of gaps) {
+        const li = document.createElement('li')
+        const t = document.createElement('b')
+        t.textContent = `${g.q.area}: `
+        li.append(t, g.q.fix)
+        ol.append(li)
+      }
+      gapsEl.append(h, ol)
+    }
+
+    shareText = `My service scored ${pct}% on the Mjolnir production-readiness check: ${v}. ${location.href}`
+    const body = encodeURIComponent(`Hi Lakshya,\n\nOur service scored ${pct}% (${v}) on the Mjolnir check. Gaps: ${gaps.map((g) => g.q.area).join(', ') || 'none'}.\n\nA bit about the system:\n`)
+    $<HTMLAnchorElement>('.g-mail').href = ok ? work : `mailto:${email}?subject=${encodeURIComponent('Production audit')}&body=${body}`
+    $<HTMLAnchorElement>('.g-mail').textContent = ok ? 'See how I can help anyway →' : 'Get a real audit ↗'
+    $<HTMLElement>('.g-bar span').style.width = '100%'
+    show('result')
+  }
+
+  function answer(points: number) {
+    answers[i] = points
+    if (++i < questions.length) renderQuestion()
+    else renderResult()
+  }
+
+  function restart() { answers.length = 0; i = 0; renderQuestion() }
+
+  root.addEventListener('click', async (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action],[data-answer]')
+    if (!el) return
+    if (el.dataset.answer) return answer(Number(el.dataset.answer))
+    const action = el.dataset.action
+    if (action === 'start' || action === 'restart') restart()
+    else if (action === 'back' && i > 0) { i--; renderQuestion() }
+    else if (action === 'share') {
+      try { await navigator.clipboard.writeText(shareText); el.textContent = 'Copied ✓' }
+      catch { el.textContent = 'Copy failed' }
+      setTimeout(() => (el.textContent = 'Copy result'), 1800)
+    }
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const intro = !($('[data-screen="intro"]') as HTMLElement).hidden
+    const inQuestion = !($('[data-screen="question"]') as HTMLElement).hidden
+    if (intro && (e.key === 'Enter' || e.key === '1')) { e.preventDefault(); restart(); return }
+    if (!inQuestion) return
+    const map: Record<string, number> = { '1': 2, '2': 1, '3': 0 }
+    if (e.key in map) { e.preventDefault(); answer(map[e.key]) }
+    else if (e.key === 'Backspace' && i > 0) { e.preventDefault(); i--; renderQuestion() }
+  })
+</script>

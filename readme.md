@@ -12,15 +12,13 @@
   <a href="https://github.com/lakshyakumar"><img src="https://img.shields.io/github/followers/lakshyakumar?label=Follow&style=social" alt="GitHub followers"/></a>
 </p>
 
-Engineering leader, eight years across fintech, AI, and Web3, most of it on early-stage builds rather than long runs on mature systems. I've shipped a Polygon and Ethereum payments platform doing 25,000+ transactions a day, an institutional fund tokenization platform on EVM and Provenance, and an enterprise RAG assistant that's now in production. Right now I'm tech lead at Payram and ZepaPay, the on-ramp/off-ramp crypto payments platform, where I own the distributed ledger and the AI agents behind support and operations. I move between architecture review and Go concurrency code without much friction, and I've grown engineering teams from five to fifteen while staying hands-on. Core maintainer of Hyperledger Bevel, author of Mjolnir, and I write on Medium.
+I'm the engineer teams call when a system has to scale, or has to survive production. Eight years across payments, AI and Web3, most of it building from first commit to production: an EVM pipeline scaled to 25,000+ transactions a day, a sharded distributed ledger for a regulated fiat/crypto on-ramp, a fund tokenization platform, and an enterprise RAG assistant. I've led teams of up to 16 engineers and still write the Go, TypeScript and Python on the critical path. Core contributor to Hyperledger Bevel, author of [Mjolnir](https://github.com/lakshyakumar/mjolnir) (an open-source production-readiness audit), and I write about what breaks in production.
 
 ## Snapshot
 
-- **Current role:** Tech Lead (Contract) at Payram, a self-hosted crypto payments platform in Go (Nov 2025 – Present)
-  - I own the architecture, implementation, and production rollout of the payments platform.
-  - Built and shipped a live wallet and payments app handling real transactions.
-  - Tech lead on **ZepaPay**, an on-ramp/off-ramp crypto payments platform built for **Consult Now** on Payram's rails. It handles fiat-to-crypto conversion, KYC and compliance, and settlement on a sharded distributed ledger I built, where reads fan out across shards and aggregate on the way back. I also built and run the AI agents behind its support and operations flows.
-- **Previous role:** VP, Web3 & AI Solutions at Formidium (Feb 2024 – Oct 2025)
+- **Current role:** Engineering Consultant (Contract) at Hoora (Oct 2026 – Present): payments, ordering and mandate compliance as microservices, with sagas, a transactional outbox and payment metrics.
+- **Before that:** Tech Lead at Payram (Nov 2025 – Sep 2026), a self-hosted crypto payments platform in Go, and tech lead on **ZepaPay**, a fiat on/off-ramp for Consult Now, where I designed and built the sharded, tamper-evident distributed ledger and the AI agents behind support and operations.
+- **Earlier:** VP, Web3 & AI Solutions at Formidium (Feb 2024 – Oct 2025)
   - Ran containerized deploys through AWS CodePipeline (CodeCommit, GitHub Actions, ECR, ECS, CodeBuild) with infrastructure defined in Terraform and CloudFormation.
   - Architected a fund tokenization platform on EVM and Provenance, and built the enterprise RAG assistant (LangChain, LangGraph, Next.js). Retrieval mixed keyword and vector search with a reranking pass, and I put the whole thing behind an eval suite so quality regressions got caught in CI before they shipped.
 - **Education:** M.Tech in Computational Mathematics, NIT Surathkal

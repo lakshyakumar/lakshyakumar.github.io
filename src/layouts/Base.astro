@@ -1,0 +1,83 @@
+---
+import '../styles/global.css'
+import { SITE, url } from '../data/site'
+
+interface Props {
+  title?: string
+  description?: string
+  type?: 'website' | 'article'
+  published?: Date
+  canonicalUrl?: string
+}
+
+const { title, description = SITE.description, type = 'website', published, canonicalUrl } = Astro.props
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title
+const canonical = canonicalUrl ?? new URL(Astro.url.pathname, Astro.site).href
+const path = Astro.url.pathname
+
+const NAV = [
+  { href: url('work/'), label: 'Work with me', match: (p: string) => p.startsWith(url('work')) },
+  { href: url('fixes/'), label: 'Fixes', match: (p: string) => p.startsWith(url('fixes')) },
+  { href: url('projects/'), label: 'Projects', match: (p: string) => p.startsWith(url('projects')) },
+  { href: url('skills/'), label: 'Skills', match: (p: string) => p.startsWith(url('skills')), cls: 'hide-sm' },
+  { href: url('blog/'), label: 'Writing', match: (p: string) => p.startsWith(url('blog')) },
+  { href: url('play/'), label: 'Play', match: (p: string) => p.startsWith(url('play')) },
+  { href: url('about/'), label: 'About', match: (p: string) => p.startsWith(url('about')) },
+]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: writing`} href={url('rss.xml')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta name="author" content={SITE.name} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {published && <meta property="article:author" content={SITE.name} />}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href={url('')}>lk<span>.</span>dev</a>
+        <nav aria-label="Main">
+          <ul class="nav">
+            {NAV.map((n) => (
+              <li class={n.cls}>
+                <a href={n.href} aria-current={n.match(path) ? 'page' : undefined}>{n.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} {SITE.name} · {SITE.location}</span>
+        <nav aria-label="Elsewhere">
+          <a href={`mailto:${SITE.email}`}>Email</a>
+          <a href={SITE.linkedin}>LinkedIn</a>
+          <a href={SITE.github}>GitHub</a>
+          <a href={SITE.medium}>Medium</a>
+          <a href={url('rss.xml')}>RSS</a>
+          <a href={url(SITE.cv)}>CV (PDF)</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

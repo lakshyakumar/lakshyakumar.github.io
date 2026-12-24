@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import FeatureCard from '../components/FeatureCard.astro'
+import ProjectCard from '../components/ProjectCard.astro'
+import { SITE, url } from '../data/site'
+import { OFFERS, BREAKPOINTS, STATS } from '../data/offers'
+import { FEATURED, PROJECT_COUNT } from '../data/projects'
+import { FIXES } from '../data/fixes'
+import { GAMES } from '../data/games'
+
+const allPosts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+const allCount = allPosts.length
+const posts = allPosts.slice(0, 4)
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const [ledger, ...restFeatured] = FEATURED
+---
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <div class="status">Now: engineering consultant at Hoora</div>
+      <h1>I get the call when a system has to <em>scale</em>, or has to <em>survive production</em>.</h1>
+      <p class="lede">
+        I’m {SITE.name}, an engineering leader who still writes the code on the critical path.
+        For eight years I’ve built payments, AI and Web3 systems from first commit to production,
+        and fixed the ones that started to buckle.
+      </p>
+      <div class="btns">
+        <a class="btn primary" href={url('work/')}>How I can help →</a>
+        <a class="btn" href={url('play/mjolnir/')}>Can your service lift Mjolnir? ⚒</a>
+        <a class="btn" href={url('about/')}>About me</a>
+      </div>
+      <div class="stats">
+        {STATS.map(([v, l]) => <div class="stat"><b>{v}</b><span>{l}</span></div>)}
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="eyebrow">Two ways in</p>
+        <h2>Scale it, or audit it.</h2>
+        <p>Most of my work starts with one of two phone calls.</p>
+      </div>
+      <div class="grid two">
+        {OFFERS.map((o) => (
+          <a class="card offer" href={url(`work/#${o.id}`)}>
+            <h3>{o.name}</h3>
+            <p class="when">{o.when}</p>
+            <div class="proof">
+              {o.proof.map(([v, l]) => <div><b>{v}</b><span>{l}</span></div>)}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="eyebrow">Breakpoints</p>
+        <h2>Where systems break, and how I’ve fixed them.</h2>
+        <p>Each of these has happened in production on a team I was part of.</p>
+      </div>
+      <div class="grid three">
+        {BREAKPOINTS.map((b) => (
+          <div class="card"><h3>{b.title}</h3><p>{b.body}</p></div>
+        ))}
+      </div>
+      <p style="margin-top:20px"><a href={url('fixes/')}>See all {FIXES.length} production fixes: slow queries, growing tables, circuit breakers and more →</a></p>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="eyebrow">Selected work</p>
+        <h2>Things I’ve built.</h2>
+        <p>
+          A few highlights. There are {PROJECT_COUNT} in all on the{' '}
+          <a href={url('projects/')}>projects page</a>.
+        </p>
+      </div>
+      <FeatureCard project={ledger} />
+      <div class="grid three" style="margin-top:16px">
+        {restFeatured.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="eyebrow">Writing</p>
+        <h2>Notes from production.</h2>
+        <p>{allCount} posts on scaling, reliability, AI and blockchain. Most are also on{' '}<a href={SITE.medium}>Medium</a>.</p>
+      </div>
+      <ul class="post-list read">
+        {posts.map((p) => (
+          <li>
+            <a href={url(`blog/${p.id}/`)}>
+              <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+              <div>
+                <h3>{p.data.title} {p.data.draft && <span class="draft-flag">draft</span>}{p.data.medium && <span class="src">Medium</span>}</h3>
+                <p>{p.data.description}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p style="margin-top:20px"><a href={url('blog/')}>All writing →</a></p>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="eyebrow">Play</p>
+        <h2>Four small games about production.</h2>
+        <p>Built on the same incidents as the fixes above.</p>
+      </div>
+      <div class="grid two">
+        {GAMES.map((g) => (
+          <a class="card" href={url(g.slug)}>
+            <h3><span aria-hidden="true">{g.emoji}</span> {g.name}</h3>
+            <p>{g.desc}</p>
+            <span class="more">Play · {g.time} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <Cta />
+</Base>

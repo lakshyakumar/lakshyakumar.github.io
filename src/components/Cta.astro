@@ -1,0 +1,23 @@
+---
+import { SITE, url } from '../data/site'
+
+interface Props { heading?: string; text?: string }
+const {
+  heading = 'Something about to buckle, or about to go live?',
+  text = 'Tell me what the system does and where it hurts. I’ll tell you honestly whether I can help, and where I’d start.',
+} = Astro.props
+const subject = encodeURIComponent('Scaling / production audit')
+---
+<div class="wrap">
+  <aside class="cta">
+    <div>
+      <h2>{heading}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href={`mailto:${SITE.email}?subject=${subject}`}>Email me ↗</a>
+      <a class="btn" href={SITE.linkedin}>LinkedIn</a>
+      <a class="btn" href={url(SITE.cv)}>CV</a>
+    </div>
+  </aside>
+</div>

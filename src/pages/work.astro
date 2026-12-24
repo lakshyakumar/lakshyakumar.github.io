@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import { url } from '../data/site'
+import { OFFERS, BREAKPOINTS } from '../data/offers'
+import { EXPERIENCE, EDUCATION } from '../data/experience'
+
+const SIGNALS = [
+  'p95 latency keeps creeping up and nobody can say why',
+  'Deploys drop requests, so people avoid deploying',
+  'A background job runs once per replica instead of once',
+  'Webhooks get lost, or get processed twice',
+  'On-call gets paged for bank declines as well as real outages',
+  'A launch is weeks away and nobody has load-tested it',
+  'An incident happened and the fix was “restart it”',
+  'The team is growing faster than the architecture',
+]
+---
+<Base title="Work with me" description="I help teams scale systems that are starting to buckle, and audit services before they go to production.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Work with me</p>
+      <h1>Bring me in before it breaks, or right after.</h1>
+      <p>
+        I work hands-on: reading your code, running the load test, writing the fix. I also lead the
+        architecture and the people decisions that keep it fixed.
+      </p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#scale">Scale it</a><a href="#audit">Audit it</a><a href="#signals">Signs you need this</a><a href="#how">How it works</a><a href="#experience">Experience</a>
+      </nav>
+    </header>
+
+    <section>
+      <div class="grid two">
+        {OFFERS.map((o) => (
+          <article class="card offer" id={o.id}>
+            <p class="eyebrow">{o.id === 'scale' ? 'When load is the problem' : 'Before launch, or after an incident'}</p>
+            <h3>{o.name}</h3>
+            <p class="when">{o.when}</p>
+            <ul>{o.what.map((w) => <li>{w}</li>)}</ul>
+            <div class="proof">
+              {o.proof.map(([v, l]) => <div><b>{v}</b><span>{l}</span></div>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="signals">
+      <div class="section-head">
+        <p class="eyebrow">Signs you should call</p>
+        <h2>If two of these sound familiar, let’s talk.</h2>
+      </div>
+      <ul class="signals">{SIGNALS.map((s) => <li>{s}</li>)}</ul>
+      <p class="muted" style="margin-top:20px">
+        Not sure?{' '}<a href={url('play/mjolnir/')}>Take the 2-minute Mjolnir check</a> and see where your service stands.
+      </p>
+    </section>
+
+    <section id="how">
+      <div class="section-head">
+        <p class="eyebrow">How an engagement works</p>
+        <h2>Evidence first, opinions second.</h2>
+      </div>
+      <ol class="steps">
+        <li><b>Read</b>Access to the code, dashboards and one honest conversation about what hurts. I trace the hot paths and run the checklist.</li>
+        <li><b>Report</b>A WORTHY / NOT WORTHY verdict, with every finding tied to a file and line and ranked by blast radius and effort.</li>
+        <li><b>Fix (optional)</b>I pair with your team on the top findings and leave the guardrails in CI, so they stay fixed.</li>
+      </ol>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <p class="eyebrow">Breakpoints</p>
+        <h2>Problems I’ve already solved in production.</h2>
+        <p>A few highlights. The <a href={url('fixes/')}>full log</a> has every one, with symptom, cause, fix and result.</p>
+      </div>
+      <div class="grid three">
+        {BREAKPOINTS.map((b) => <div class="card"><h3>{b.title}</h3><p>{b.body}</p></div>)}
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="section-head">
+        <p class="eyebrow">Experience</p>
+        <h2>Where I’ve done it.</h2>
+        <p>The full story is in my <a href={url('Lakshya_Kumar.pdf')}>CV (PDF)</a>.</p>
+      </div>
+      <ol class="timeline">
+        {EXPERIENCE.map((r) => (
+          <li class="role">
+            <div>
+              <div class="when">{r.date}</div>
+              {r.current && <span class="now">NOW</span>}
+            </div>
+            <div>
+              <h3>{r.role} · <span class="co">{r.company}</span></h3>
+              {r.context && <p class="ctx">{r.context}</p>}
+              <ul class="bul">{r.bullets.map((b) => <li set:html={b} />)}</ul>
+              <ul class="tags">{r.stack.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+        <li class="role">
+          <div><div class="when">Education</div></div>
+          <div>
+            {EDUCATION.map((e) => <h3 style="font-size:17px">{e.degree} · <span class="co">{e.school}</span> <span class="muted" style="font-weight:400">({e.date})</span></h3>)}
+          </div>
+        </li>
+      </ol>
+    </section>
+  </div>
+  <Cta />
+</Base>
