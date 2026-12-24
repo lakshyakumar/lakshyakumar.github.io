@@ -1,0 +1,211 @@
+---
+import Base from '../layouts/Base.astro'
+import Cta from '../components/Cta.astro'
+import { url } from '../data/site'
+
+const SETUP = [
+  ['CLAUDE.md', 'Under 200 lines: build, test and lint commands, plus the hard rules.'],
+  ['Skills', 'Spec, review, migration and event-driven rules each live in their own skill.'],
+  ['Review plugin', 'CodeRabbit installed in Claude Code and checked with /coderabbit:setup.'],
+  ['Gates', 'pre-commit, pre-push and GitHub Actions, with the CI checks required on main.'],
+  ['Hooks', 'A hook that trims long test and build logs before they reach the model.'],
+]
+
+const STEPS: [string, string, string][] = [
+  ['Spec: requirement IDs, assumptions, data size now / 10× / 100×, failure behaviour, config defaults', 'My spec skill + Claude Opus', 'I approve it and no questions are open'],
+  ['Challenge the spec: gaps, edge cases and scaling limits', 'A different vendor’s model', 'Each gap is fixed or accepted'],
+  ['Plan: small tasks, files touched, migrations, rollback', 'Claude Code plan mode', 'Plan is saved to a file; session cleared'],
+  ['Tests first: one or more per requirement ID', 'Claude Code', 'I’ve checked them, and they fail for the right reason'],
+  ['Code: one task per session', 'Claude Code (Sonnet or Opus)', 'Tests pass, unedited'],
+  ['Commit: format, lint, secret scan', 'pre-commit, linter, Gitleaks', 'All pass'],
+  ['Local review', 'CodeRabbit in Claude Code', 'Serious findings are fixed'],
+  ['Push: types, unit tests, build', 'Pre-push hook', 'All pass'],
+  ['Pull request: integration tests, Docker build, scans', 'GitHub Actions, Testcontainers, Semgrep, Trivy', 'Every check is green'],
+  ['Final review: spec and diff only', 'CodeRabbit, a second model if risky, then me', 'I approve'],
+  ['Release: staging, then a small share of users', 'Feature flags, canary deploy', 'Errors and latency stay normal'],
+  ['Watch and learn', 'OpenTelemetry, Sentry', 'Each escaped bug becomes a test and a rule'],
+]
+
+const ROLES: [string, string, string][] = [
+  ['Claude Opus', 'Specs, plans, hard bugs', 'Approve its own work'],
+  ['Claude Sonnet', 'Well-defined coding tasks', 'Change the spec or weaken tests'],
+  ['Claude Haiku', 'Log summaries, simple searches', 'Make design decisions'],
+  ['CodeRabbit', 'Review local changes and pull requests', 'Be the only reviewer for risky code'],
+  ['A second vendor’s model', 'Challenge specs, review risky changes', 'Rewrite the code itself'],
+]
+
+const PROMPTS: [string, string][] = [
+  ['Spec', 'Write a spec for [feature]. Number each requirement. List assumptions and open questions separately. Don’t guess: mark unknowns as UNKNOWN. State what happens at 10x and 100x data.'],
+  ['Code', 'Implement only task [N] from plan.md. Read the relevant files first. Verify that every API and package exists. Don’t edit the tests. Run them and show the real output.'],
+  ['Review', 'Here are the spec and diff. For each requirement ID, say met, not met or unclear, with file:line. Then list bugs, missing failure handling and scaling risks.'],
+]
+
+const HALLUCINATION: [string, string, string][] = [
+  ['Unknowns are labelled, not guessed', 'The spec prompt says “Don’t guess: mark unknowns as UNKNOWN”, and planning can’t start while any question is open.', 'Step 1'],
+  ['A different model attacks the spec', 'A second vendor’s model has different blind spots, so it finds the gaps the first one invented its way past.', 'Step 2'],
+  ['Every API and package is verified', 'The code prompt makes the agent check that each API and package exists before using it. New dependencies also need my approval.', 'Step 5'],
+  ['Tests are the source of truth', 'Tests are written first and checked to fail for the right reason. Code has to pass them unedited, and no model may weaken a test.', 'Steps 4–5'],
+  ['Real output, not claims', 'The agent runs the tests and shows the real output. “It should pass now” doesn’t count.', 'Step 5'],
+  ['Tools decide, not opinions', 'Types, linters, builds, Gitleaks, Semgrep and Trivy pass or fail deterministically, whatever a model believes.', 'Steps 6–9'],
+  ['Evidence for every requirement', 'Review marks each requirement ID met, not met or unclear, with a file:line reference.', 'Steps 7, 10'],
+  ['Nobody grades their own work', 'No model approves its own output. Risky code gets a second model and then me.', 'Step 10'],
+  ['Two strikes and stop', 'If coding fails twice, I clear the session and fix the spec or plan. Patch loops are where invented fixes come from.', 'Rule'],
+  ['Escapes become rules', 'Every bug that reaches production becomes a test and a rule, so the same hallucination can’t ship twice.', 'Step 12'],
+]
+
+const TOKENS: [string, string][] = [
+  ['A short CLAUDE.md', 'Under 200 lines, loaded every session, so it holds only commands and hard rules.'],
+  ['Rules in skills', 'Spec, review, migration and event-driven rules live in separate skills that load only when the task needs them.'],
+  ['Trimmed logs', 'A hook cuts long test and build output down before it reaches the model.'],
+  ['Plan once, then clear', 'The plan is saved to a file and the session is cleared, so coding starts from the plan, not the whole conversation.'],
+  ['One task per session', 'Each coding session reads only the files its task touches.'],
+  ['The right model for the job', 'Haiku for log summaries and searches, Sonnet for well-defined coding, Opus only for specs, plans and hard bugs.'],
+  ['Cheap checks first', 'Formatters, linters, type checks and scanners run before any model review, so models never spend tokens on what a tool can catch.'],
+  ['Review the diff, not the repo', 'Final review gets the spec and the diff only.'],
+  ['No patch loops', 'Two failed attempts end the session. Fixing the spec is cheaper than a tenth retry.'],
+  ['Small fixes, small process', 'A tiny fix runs steps 4 to 10 only.'],
+]
+
+const APPROVAL = [
+  'Spec and acceptance tests',
+  'Auth, payments, data deletion and migrations',
+  'New dependencies',
+  'Changes to CI or existing tests',
+  'Production release',
+]
+---
+<Base title="How I ship with AI" description="My spec- and plan-driven procedure for shipping a feature with AI, from idea to production: 12 steps, the job of each model, reusable prompts, and what always needs a human.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">How I ship with AI</p>
+      <h1>Spec first. Plan second. AI writes, tools decide.</h1>
+      <p>
+        This is my full procedure for one feature, from idea to production. AI does the writing and
+        reviewing; ordinary tools and I decide what passes. It runs on my own spec skill in Claude Code.
+      </p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#setup">One-time setup</a><a href="#steps">The 12 steps</a><a href="#roles">Who does what</a><a href="#prompts">Prompts</a><a href="#hallucinations">Hallucinations</a><a href="#tokens">Saving tokens</a><a href="#approval">Needs a human</a>
+      </nav>
+    </header>
+
+    <section id="setup">
+      <div class="section-head"><p class="eyebrow">One-time setup</p><h2>Set the rails once.</h2></div>
+      <div class="grid three">
+        {SETUP.map(([k, v]) => <div class="card"><h3>{k}</h3><p>{v}</p></div>)}
+        <div class="card">
+          <h3>Install the reviewer</h3>
+          <pre class="cmd"><code>claude plugin install coderabbit@claude-plugins-official</code></pre>
+          <p style="margin:10px 0 0">Then run <code>/coderabbit:setup</code>. <a href="https://docs.coderabbit.ai" rel="noopener">Docs ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="steps">
+      <div class="section-head">
+        <p class="eyebrow">Procedure for each feature</p>
+        <h2>Twelve steps, each with a gate.</h2>
+        <p>Nothing moves to the next step until its gate passes.</p>
+      </div>
+      <ol class="steps12">
+        {STEPS.map(([step, tool, gate], i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div class="what"><b>{step}</b><span class="tool">{tool}</span></div>
+            <div class="gate"><span>Move on when</span>{gate}</div>
+          </li>
+        ))}
+      </ol>
+      <div class="rule">
+        <b>If step 5 fails twice, stop.</b> Clear the session and fix the spec or the plan. Repeated
+        patching burns tokens and invites invented fixes.
+      </div>
+      <p class="muted" style="font-size:15px">For a tiny fix I run steps 4 to 10 only.</p>
+    </section>
+
+    <section id="roles">
+      <div class="section-head"><p class="eyebrow">AI tools and their jobs</p><h2>Every model has a job, and a line it can’t cross.</h2></div>
+      <div class="table-wrap">
+        <table class="roles">
+          <thead><tr><th>Tool</th><th>Job</th><th>Must not</th></tr></thead>
+          <tbody>{ROLES.map(([t, j, m]) => <tr><td><b>{t}</b></td><td>{j}</td><td class="must-not">{m}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="prompts">
+      <div class="section-head"><p class="eyebrow">Prompts I reuse</p><h2>Three prompts do most of the work.</h2></div>
+      <div class="grid three">
+        {PROMPTS.map(([k, v]) => (
+          <div class="card prompt">
+            <h3>{k}</h3>
+            <blockquote>{v}</blockquote>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="hallucinations">
+      <div class="section-head">
+        <p class="eyebrow">How hallucinations are handled</p>
+        <h2>The model can be wrong. The process can’t let it through.</h2>
+        <p>I don’t rely on a model being right. Every step has a check that a made-up API, package, test result or fix can’t pass.</p>
+      </div>
+      <div class="grid two">
+        {HALLUCINATION.map(([t, d, where]) => (
+          <div class="card guard"><span class="where">{where}</span><h3>{t}</h3><p>{d}</p></div>
+        ))}
+      </div>
+    </section>
+
+    <section id="tokens">
+      <div class="section-head">
+        <p class="eyebrow">How tokens are saved</p>
+        <h2>Small context, right-sized models, no retry loops.</h2>
+        <p>Most token waste comes from bloated context and patch-and-pray loops. The procedure removes both.</p>
+      </div>
+      <ol class="token-list">
+        {TOKENS.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}
+      </ol>
+    </section>
+
+    <section id="approval">
+      <div class="section-head"><p class="eyebrow">Always needs my approval</p><h2>AI never signs off on these.</h2></div>
+      <ul class="signals">{APPROVAL.map((a) => <li>{a}</li>)}</ul>
+      <p class="muted" style="margin-top:24px; font-size:15px">
+        Trying this yourself? Run the full procedure on one small real feature first, then adjust
+        whatever slowed you down. See also <a href={url('work/#craft')}>how I write code</a> and the{' '}
+        <a href={url('skills/')}>skills I’ve built</a>.
+      </p>
+    </section>
+  </div>
+  <Cta heading="Want your team shipping like this?" text="I can set up the skills, gates and review loop in your repo, and run the first features through it with your team." />
+</Base>
+
+<style>
+  .cmd { margin: 0; background: var(--ink); color: #e9e7e1; border-radius: 8px; padding: 12px 14px; font: 12.5px/1.5 var(--mono); overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .steps12 { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .steps12 li { display: grid; grid-template-columns: 52px 1fr 300px; gap: 18px; padding: 16px 20px; border-top: 1px solid var(--line); align-items: start; }
+  .steps12 li:first-child { border-top: 0; }
+  .steps12 .n { font: 700 14px/1.6 var(--mono); color: var(--accent); }
+  .steps12 .what b { display: block; font-size: 16px; line-height: 1.45; }
+  .steps12 .tool { display: inline-block; margin-top: 6px; font: 500 12px/1.4 var(--mono); color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; }
+  .steps12 .gate { font-size: 14.5px; color: var(--ink-2); }
+  .steps12 .gate span { display: block; font: 600 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ok); }
+  @media (max-width: 760px) { .steps12 li { grid-template-columns: 36px 1fr; } .steps12 .gate { grid-column: 2; } }
+  .rule { margin: 20px 0 12px; padding: 16px 20px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; color: var(--ink-2); }
+  .rule b { color: var(--ink); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .roles { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .roles th { text-align: left; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .roles td { padding: 13px 18px; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+  .roles tr:last-child td { border-bottom: 0; }
+  .roles .must-not { color: #b42318; }
+  .prompt blockquote { margin: 0; font: 15px/1.6 var(--serif); color: var(--ink-2); border-left: 3px solid var(--line); padding-left: 14px; }
+  .guard .where { align-self: flex-start; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); background: var(--accent-soft); padding: 4px 6px; border-radius: 4px; margin-bottom: 10px; }
+  .token-list { counter-reset: t; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  .token-list li { counter-increment: t; display: grid; grid-template-columns: 34px 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .token-list li::before { content: counter(t, decimal-leading-zero); grid-row: span 2; font: 700 13px/1.5 var(--mono); color: var(--ok); }
+  .token-list b { font-size: 15.5px; }
+  .token-list span { font-size: 14.5px; color: var(--ink-2); }
+  @media (max-width: 640px) { .token-list { grid-template-columns: 1fr; } }
+</style>

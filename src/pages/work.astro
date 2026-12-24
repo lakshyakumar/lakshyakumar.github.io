@@ -33,13 +33,13 @@ export default function () {
 }`
 
 const AI_STACK: [string, string][] = [
-  ['Coding', 'Claude Code with my own skills (Mjolnir, Prism Canvas)'],
-  ['Context', 'MCP servers: RepoMind for codebases, Capstok for learning'],
-  ['Agents', 'LangGraph, LangChain, PydanticAI, CrewAI'],
-  ['Retrieval', 'RAG with hybrid search and reranking, vector databases'],
-  ['Quality', 'Golden datasets, LLM-as-judge, trajectory evals, CI eval gates'],
-  ['Safety', 'Guardrails, prompt-injection defence, strict tool schemas'],
-  ['Cost', 'Model routing and caching'],
+  ['Specs', 'My spec skill + Claude Opus; challenged by a second vendor’s model'],
+  ['Plans', 'Claude Code plan mode, saved to a file'],
+  ['Coding', 'Claude Code (Sonnet or Opus), one task per session, tests first'],
+  ['Review', 'CodeRabbit, a second model for risky changes, then me'],
+  ['Gates', 'pre-commit, Gitleaks, Semgrep, Trivy, Testcontainers, required CI'],
+  ['Release', 'Feature flags, canary, OpenTelemetry and Sentry'],
+  ['Cheap work', 'Claude Haiku for log summaries and searches'],
 ]
 
 const SIGNALS = [
@@ -161,7 +161,7 @@ const SIGNALS = [
         <article class="card">
           <h3>TDD with AI</h3>
           <ol class="craft-list">
-            <li>I write the failing test first. It’s the spec, for me and for the agent.</li>
+            <li>Spec and plan come first; then I write failing tests, one or more per requirement ID.</li>
             <li>The agent implements until the suite is green, in small steps.</li>
             <li>I review the diff like any other PR: design, names, edge cases.</li>
             <li>Edge cases become tests too: timeouts, duplicates, retries, partial failures.</li>
@@ -170,10 +170,11 @@ const SIGNALS = [
           <p class="craft-note">The tests keep the AI honest. Without them it’s guessing fast.</p>
         </article>
         <article class="card">
-          <h3>My AI stack</h3>
+          <h3>My AI stack: spec- and plan-driven</h3>
           <dl class="craft-stack">
             {AI_STACK.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
+          <a class="more" href={url('how-i-build/')} style="margin-top:14px">The full 12-step procedure →</a>
         </article>
       </div>
     </section>
