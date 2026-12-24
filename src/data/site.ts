@@ -12,7 +12,7 @@ export const SITE = {
   cv: 'Lakshya_Kumar.pdf',
 }
 
-/** Prefix a site-relative path with the configured base, e.g. url('blog/') → /lakshyakumar/blog/ */
+/** Prefix a site-relative path with the configured base, e.g. url('blog/') → /blog/ */
 export function url(path = '') {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   return `${base}/${path.replace(/^\//, '')}`
