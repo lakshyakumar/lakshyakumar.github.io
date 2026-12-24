@@ -80,5 +80,19 @@ const NAV = [
         </nav>
       </div>
     </footer>
+    <script>
+      // Open links to other sites (LinkedIn, GitHub, Medium, Capstok…) in a new tab.
+      // Marks static links up front, and catches links the games add later at click time.
+      const mark = (a: HTMLAnchorElement) => {
+        if (!/^https?:$/.test(a.protocol) || a.host === location.host) return
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+      }
+      document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(mark)
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element | null)?.closest?.('a[href]')
+        if (a instanceof HTMLAnchorElement) mark(a)
+      }, true)
+    </script>
   </body>
 </html>
