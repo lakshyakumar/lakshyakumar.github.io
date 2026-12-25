@@ -67,6 +67,44 @@ const TOKENS: [string, string][] = [
   ['Small fixes, small process', 'A tiny fix runs steps 4 to 10 only.'],
 ]
 
+// Claude Desktop vs Claude Code (terminal) vs Claude Code in VS Code. Facts from code.claude.com docs, Dec 2026.
+type Mark = 'yes' | 'part' | 'no'
+const SURFACES = [
+  {
+    key: 'desktop', name: 'Claude Desktop', kind: 'App · macOS & Windows',
+    best: 'Thinking, research and documents, plus running several Claude Code sessions side by side.',
+    points: ['Chat with Projects and artifacts', 'Local MCP servers and desktop extensions', 'A Code tab for local, cloud, SSH and WSL sessions', 'Plan mode from the mode selector'],
+  },
+  {
+    key: 'cli', name: 'Claude Code', kind: 'Terminal (CLI)',
+    best: 'The full toolset, scripting and CI. Where hooks, skills and headless runs live.',
+    points: ['Plan mode with Shift+Tab or /plan', 'CLAUDE.md, skills, hooks and subagents', 'Headless: claude -p with JSON output', 'GitHub Actions: @claude in issues and PRs'],
+  },
+  {
+    key: 'vscode', name: 'Claude Code in VS Code', kind: 'Editor extension',
+    best: 'Writing and reviewing code where you read it: diffs inline, context from what you have open.',
+    points: ['Inline diffs in the editor', 'Open file and selection sent as context', 'Review all session changes in one place', 'Shares login, settings, hooks and CLAUDE.md with the CLI'],
+  },
+]
+const MATRIX: [string, Mark, Mark, Mark, string?][] = [
+  ['Chat, Projects and artifacts', 'yes', 'no', 'no'],
+  ['Runs Claude Code sessions', 'yes', 'yes', 'yes', 'Desktop: in the Code tab'],
+  ['Cloud, SSH and WSL sessions from one window', 'yes', 'part', 'part', 'Built into the Desktop Code tab; elsewhere, run Claude Code wherever your shell or editor is'],
+  ['Plan mode', 'yes', 'yes', 'yes'],
+  ['MCP servers', 'yes', 'yes', 'yes'],
+  ['Inline diffs in the editor', 'no', 'no', 'yes'],
+  ['Open file and selection as context, automatically', 'no', 'no', 'yes'],
+  ['Every command, including the ! shell shortcut', 'no', 'yes', 'part', 'Some commands are CLI-only; run the CLI in VS Code’s terminal'],
+  ['Headless runs for scripts and CI (claude -p)', 'no', 'yes', 'no'],
+  ['GitHub Actions (@claude on PRs)', 'no', 'yes', 'no', 'Via claude-code-action'],
+]
+const WHEN: [string, string, string[]][] = [
+  ['desktop', 'Reach for Desktop when…', ['you’re thinking, not typing code: research, a draft spec, a document', 'you want several sessions running at once, or one in the cloud', 'you’re away from your editor']],
+  ['cli', 'Reach for the terminal when…', ['you want every command, hook and skill', 'it should run unattended: scripts, pre-push checks, CI', 'you live in tmux anyway']],
+  ['vscode', 'Reach for VS Code when…', ['you’re writing code and want to see each diff as it lands', 'the context is “this function, here”', 'you’re reviewing what a session changed before committing']],
+]
+const MARK = { yes: '✓', part: '◐', no: '—' }
+
 const APPROVAL = [
   'Spec and acceptance tests',
   'Auth, payments, data deletion and migrations',
@@ -85,7 +123,7 @@ const APPROVAL = [
         reviewing; ordinary tools and I decide what passes. It runs on my own spec skill in Claude Code.
       </p>
       <nav class="jump" aria-label="On this page">
-        <a href="#journey">The journey</a><a href="#setup">One-time setup</a><a href="#steps">The 12 steps</a><a href="#roles">Who does what</a><a href="#alternatives">Claude and the alternatives</a><a href="#prompts">Prompts</a><a href="#hallucinations">Hallucinations</a><a href="#tokens">Saving tokens</a><a href="#approval">Needs a human</a>
+        <a href="#journey">The journey</a><a href="#setup">One-time setup</a><a href="#steps">The 12 steps</a><a href="#roles">Who does what</a><a href="#surfaces">Desktop vs CLI vs VS Code</a><a href="#alternatives">Claude and the alternatives</a><a href="#prompts">Prompts</a><a href="#hallucinations">Hallucinations</a><a href="#tokens">Saving tokens</a><a href="#approval">Needs a human</a>
       </nav>
     </header>
 
@@ -163,6 +201,95 @@ const APPROVAL = [
       </div>
     </section>
 
+    <section id="surfaces">
+      <div class="section-head">
+        <p class="eyebrow">Claude Desktop vs Claude Code vs VS Code</p>
+        <h2>Same Claude, three places to use it.</h2>
+        <p>They aren’t rivals. I use all three in a day, each for what it’s best at.</p>
+      </div>
+
+      <div class="surf-grid">
+        {SURFACES.map((sf) => (
+          <article class={`surf surf-${sf.key}`}>
+            <div class="mock" aria-hidden="true">
+              {sf.key === 'desktop' && (
+                <div class="m-win m-light">
+                  <div class="m-bar"><i></i><i></i><i></i><span class="m-tabs"><b>Chat</b><b class="on">Code</b></span></div>
+                  <div class="m-desk">
+                    <div class="m-side"><span></span><span class="on"></span><span></span><span></span></div>
+                    <div class="m-chat">
+                      <p class="bub me">Spec partial refunds</p>
+                      <p class="bub ai">R1 Refund ≤ captured<br />R2 Idempotent by key<br /><em>UNKNOWN: rounding</em></p>
+                      <p class="m-input"><span>Plan mode</span>Reply…</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {sf.key === 'cli' && (
+                <div class="m-win m-dark">
+                  <div class="m-bar"><i></i><i></i><i></i><span class="m-title">~/payments</span></div>
+                  <div class="m-term">
+                    <p><span class="pr">$</span> claude</p>
+                    <p class="dim">⏸ plan mode on (shift+tab to cycle)</p>
+                    <p><span class="pr">›</span> Implement only task 3 from plan.md</p>
+                    <p class="ok">✓ 14 tests passed</p>
+                    <p><span class="pr">$</span> <span class="type" data-text='claude -p "review this diff" --output-format json'>claude -p "review this diff" --output-format json</span><span class="cursor"></span></p>
+                  </div>
+                </div>
+              )}
+              {sf.key === 'vscode' && (
+                <div class="m-win m-dark m-code">
+                  <div class="m-bar"><i></i><i></i><i></i><span class="m-title">refunds.ts</span></div>
+                  <div class="m-ide">
+                    <div class="m-editor">
+                      <p><span class="ln">41</span>export function refund(p, amt) {'{'}</p>
+                      <p class="del"><span class="ln">42</span>- if (amt) charge.refund(amt)</p>
+                      <p class="add"><span class="ln">42</span>+ assert(amt &lt;= p.captured)</p>
+                      <p class="add"><span class="ln">43</span>+ return refunds.once(key, amt)</p>
+                      <p><span class="ln">44</span>{'}'}</p>
+                    </div>
+                    <div class="m-panel"><b>Claude</b><span>Selection: refund()</span><span class="acc">Accept</span></div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <p class="surf-kind"><span class="idx">[ 0{SURFACES.indexOf(sf) + 1} ]</span> {sf.kind}</p>
+            <h3>{sf.name}</h3>
+            <p class="surf-best">{sf.best}</p>
+            <ul class="surf-points">{sf.points.map((pt) => <li>{pt}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+
+      <div class="table-wrap matrix-wrap">
+        <table class="matrix">
+          <thead><tr><th></th><th>Desktop</th><th>Terminal</th><th>VS Code</th></tr></thead>
+          <tbody>
+            {MATRIX.map(([label, d, c, v, note]) => (
+              <tr>
+                <td>{label}{note && <span class="m-note">{note}</span>}</td>
+                {[d, c, v].map((m) => <td class={`mk mk-${m}`} aria-label={m === 'yes' ? 'Yes' : m === 'part' ? 'Partly' : 'No'}>{MARK[m]}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="when-grid">
+        {WHEN.map(([k, h, items]) => (
+          <div class={`when when-${k}`}>
+            <h3>{h}</h3>
+            <ul>{items.map((it) => <li>{it}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="muted" style="font-size:13.5px; margin-top:16px">
+        Based on Anthropic’s <a href="https://code.claude.com/docs/en/desktop" rel="noopener">Desktop</a>,{' '}
+        <a href="https://code.claude.com/docs/en/vs-code" rel="noopener">VS Code</a> and{' '}
+        <a href="https://code.claude.com/docs/en/headless" rel="noopener">headless</a> docs, December 2026. Features move fast; check the docs for the latest.
+      </p>
+    </section>
+
     <section id="alternatives">
       <div class="section-head">
         <p class="eyebrow">Claude and the alternatives</p>
@@ -223,6 +350,36 @@ const APPROVAL = [
   <Cta heading="Want your team shipping like this?" text="I can set up the skills, gates and review loop in your repo, and run the first features through it with your team." />
 </Base>
 
+<script>
+  // Scroll reveal for the Desktop vs CLI vs VS Code section: in view once, staggered,
+  // plus a typewriter on the terminal's last line. Without JS (or with reduced motion) everything is simply visible.
+  const sec = document.getElementById('surfaces')
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (sec && 'IntersectionObserver' in window && !reduce) {
+    sec.classList.add('surfaces-live')
+    const groups = [sec.querySelectorAll('.surf'), sec.querySelectorAll('.matrix tbody tr'), sec.querySelectorAll('.when')]
+    groups.forEach((list) => list.forEach((el, i) => (el as HTMLElement).style.setProperty('--d', `${Math.min(i, 9) * 0.08}s`)))
+    const type = sec.querySelector<HTMLElement>('.type')
+    const full = type?.dataset.text ?? ''
+    if (type) type.textContent = ''
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return
+        const el = e.target as HTMLElement
+        el.classList.add('in')
+        io.unobserve(el)
+        if (type && el.contains(type)) {
+          let n = 0
+          setTimeout(function tick() { type.textContent = full.slice(0, ++n); if (n < full.length) setTimeout(tick, 32) }, 1400)
+        }
+      })
+    }, { threshold: 0.15 })
+    groups.forEach((list) => list.forEach((el) => io.observe(el)))
+    // Printing or saving as PDF shows everything, scrolled into view or not.
+    window.addEventListener('beforeprint', () => { groups.forEach((list) => list.forEach((el) => el.classList.add('in'))); if (type) type.textContent = full })
+  }
+</script>
+
 <style>
   .cmd { margin: 0; background: var(--ink); color: #e9e7e1; border-radius: 8px; padding: 12px 14px; font: 12.5px/1.5 var(--mono); overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
   .steps12 { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
@@ -266,4 +423,117 @@ const APPROVAL = [
   .j-fix b { color: var(--ink); }
   .j-fix .tags { margin: 0; }
   @media (max-width: 600px) { .journey::before { left: 15px; } .journey > li { grid-template-columns: 32px 1fr; gap: 12px; } .j-n { width: 32px; height: 32px; line-height: 28px; font-size: 11px; } .j-body { padding: 16px; } }
+  /* Surfaces comparison */
+  .surf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .surf-grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
+  .surf { min-width: 0; --c: var(--accent); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 20px; border-top: 3px solid var(--c); transition: transform .25s ease, box-shadow .25s ease; }
+  .surf:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(22, 24, 29, .35); }
+  .surf-desktop { --c: #c2410c; }
+  .surf-cli { --c: #16181d; }
+  .surf-vscode { --c: #2563eb; }
+  .surf-kind { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--c); margin: 18px 0 6px; }
+  .surf h3 { font-size: 20px; margin: 0 0 8px; }
+  .surf-best { color: var(--ink-2); font-size: 15px; margin: 0 0 12px; }
+  .surf-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-2); }
+  .surf-points li { padding-left: 18px; position: relative; }
+  .surf-points li::before { content: ''; position: absolute; left: 2px; top: .6em; width: 7px; height: 7px; border-radius: 2px; background: var(--c); }
+
+  /* Mock windows */
+  .mock { height: 186px; }
+  .m-win { height: 100%; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; font: 11px/1.5 var(--mono); }
+  .m-light { background: #fff; }
+  .m-dark { background: #15171c; border-color: #15171c; color: #d6d3cc; }
+  .m-bar { display: flex; align-items: center; gap: 5px; padding: 7px 9px; background: rgba(127, 127, 127, .1); }
+  .m-bar i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+  .m-bar i:nth-child(2) { background: #febc2e; }
+  .m-bar i:nth-child(3) { background: #28c840; }
+  .m-title { margin-left: 8px; opacity: .6; }
+  .m-tabs { margin-left: auto; display: flex; gap: 2px; background: rgba(127, 127, 127, .12); border-radius: 5px; padding: 2px; }
+  .m-tabs b { font-weight: 600; padding: 1px 7px; border-radius: 4px; color: var(--ink-3); }
+  .m-tabs b.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  .m-desk { flex: 1; display: grid; grid-template-columns: 34px 1fr; min-height: 0; }
+  .m-side { border-right: 1px solid var(--line); padding: 8px 7px; display: grid; gap: 6px; align-content: start; }
+  .m-side span { height: 6px; border-radius: 3px; background: var(--line); }
+  .m-side span.on { background: var(--accent); }
+  .m-chat { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; }
+  .bub { margin: 0; padding: 5px 8px; border-radius: 8px; max-width: 88%; font-family: var(--sans); font-size: 11px; line-height: 1.4; }
+  .bub.me { align-self: flex-end; background: var(--accent-soft); color: var(--ink); }
+  .bub.ai { background: var(--bg); border: 1px solid var(--line); color: var(--ink-2); }
+  .bub em { color: #b42318; font-style: normal; font-weight: 600; }
+  .m-input { margin: auto 0 0; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; color: var(--ink-3); font-family: var(--sans); display: flex; gap: 7px; align-items: center; }
+  .m-input span { font: 600 9.5px/1 var(--mono); color: var(--ok); background: #e7f5ee; border-radius: 4px; padding: 3px 5px; }
+  .m-term { padding: 9px 11px; display: grid; gap: 3px; }
+  .m-term p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-term .pr { color: #f59e0b; margin-right: 6px; }
+  .m-term .dim { color: #8b8f98; }
+  .m-term .ok { color: #4ade80; }
+  .cursor { display: inline-block; width: 7px; height: 12px; background: #d6d3cc; vertical-align: -2px; margin-left: 3px; }
+  .surfaces-live .surf.in .cursor { animation: blink 1s steps(1) 2.4s 3; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .m-ide { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 92px; min-height: 0; }
+  .m-editor { padding: 8px 0; min-width: 0; overflow: hidden; }
+  .m-editor p { margin: 0; padding: 1px 8px 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-editor .ln { display: inline-block; width: 26px; text-align: right; margin-right: 8px; color: #5c6370; }
+  .m-editor .del { background: rgba(248, 81, 73, .18); color: #ffa198; }
+  .m-editor .add { background: rgba(46, 160, 67, .2); color: #7ee787; }
+  @keyframes lineIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  .m-panel { border-left: 1px solid #2a2d35; padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 10px; color: #9aa0aa; }
+  .m-panel b { color: #e6e3dc; }
+  .m-panel .acc { margin-top: auto; text-align: center; background: #2563eb; color: #fff; border-radius: 4px; padding: 3px 0; }
+  /* Reveal choreography: only when JS has armed it, so the rest state is always visible. */
+  .surfaces-live .surf, .surfaces-live .matrix tbody tr, .surfaces-live .when { opacity: 0; transform: translateY(24px); }
+  .surfaces-live .surf.in, .surfaces-live .matrix tbody tr.in, .surfaces-live .when.in { opacity: 1; transform: none; transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--d, 0s); }
+  .surfaces-live .surf.in:hover { transform: translateY(-3px); transition-delay: 0s; transition-duration: .25s; }
+  .surfaces-live .surf .bub, .surfaces-live .surf .m-term p, .surfaces-live .surf .m-editor .add, .surfaces-live .surf .m-editor .del { opacity: 0; }
+  .surfaces-live .surf.in .bub { animation: rise .6s cubic-bezier(.16, 1, .3, 1) both; }
+  .surfaces-live .surf.in .bub.me { animation-delay: .35s; }
+  .surfaces-live .surf.in .bub.ai { animation-delay: .9s; }
+  .surfaces-live .surf.in .m-term p { animation: rise .5s cubic-bezier(.16, 1, .3, 1) both; }
+  .surfaces-live .surf.in .m-term p:nth-child(1) { animation-delay: .3s; }
+  .surfaces-live .surf.in .m-term p:nth-child(2) { animation-delay: .55s; }
+  .surfaces-live .surf.in .m-term p:nth-child(3) { animation-delay: .8s; }
+  .surfaces-live .surf.in .m-term p:nth-child(4) { animation-delay: 1.05s; }
+  .surfaces-live .surf.in .m-term p:nth-child(5) { animation-delay: 1.3s; }
+  .surfaces-live .surf.in .m-editor .del { animation: rise .5s cubic-bezier(.16, 1, .3, 1) .45s both; }
+  .surfaces-live .surf.in .m-editor .add { animation: lineIn .55s cubic-bezier(.16, 1, .3, 1) .85s both; }
+  .surfaces-live .surf.in .m-editor .add + .add { animation-delay: 1s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .surf-kind .idx { opacity: .55; margin-right: 4px; }
+  .matrix .mk, .matrix td:first-child { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    .surfaces-live .surf, .surfaces-live .matrix tbody tr, .surfaces-live .when, .surfaces-live .surf .bub, .surfaces-live .surf .m-term p, .surfaces-live .surf .m-editor .add, .surfaces-live .surf .m-editor .del { opacity: 1; transform: none; animation: none; transition: none; }
+    .surf, .surf:hover { transform: none; transition: none; }
+    .cursor { animation: none !important; }
+  }
+
+  /* Matrix */
+  .matrix-wrap { margin-top: 22px; }
+  .matrix { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .matrix th { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: center; }
+  .matrix th:first-child { text-align: left; }
+  .matrix td { padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .matrix tr:last-child td { border-bottom: 0; }
+  .matrix tbody tr:hover td { background: var(--bg); }
+  .matrix .m-note { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .matrix .mk { text-align: center; font-size: 17px; width: 110px; }
+  .matrix .mk-yes { color: var(--ok); font-weight: 700; }
+  .matrix .mk-part { color: #b7791f; }
+  .matrix .mk-no { color: #c9c5bc; }
+  @media (max-width: 600px) {
+    .matrix { font-size: 14px; }
+    .matrix th { padding: 12px 4px; font-size: 9.5px; letter-spacing: .02em; }
+    .matrix th:first-child, .matrix td:first-child { padding-left: 14px; }
+    .matrix td { padding: 11px 4px; }
+    .matrix .mk { width: 58px; font-size: 15px; }
+  }
+
+  /* When to use */
+  .when-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+  @media (max-width: 960px) { .when-grid { grid-template-columns: 1fr; } }
+  .when { border-radius: var(--radius); padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); }
+  .when-desktop { --c: #c2410c; }
+  .when-cli { --c: #16181d; }
+  .when-vscode { --c: #2563eb; }
+  .when h3 { font-size: 16.5px; margin: 0 0 8px; }
+  .when ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; display: grid; gap: 4px; }
 </style>
