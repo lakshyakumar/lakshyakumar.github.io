@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import Cta from '../components/Cta.astro'
 import { url } from '../data/site'
+import { STAGES, TOOL_FIT } from '../data/aiJourney'
 
 const SETUP = [
   ['CLAUDE.md', 'Under 200 lines: build, test and lint commands, plus the hard rules.'],
@@ -84,9 +85,39 @@ const APPROVAL = [
         reviewing; ordinary tools and I decide what passes. It runs on my own spec skill in Claude Code.
       </p>
       <nav class="jump" aria-label="On this page">
-        <a href="#setup">One-time setup</a><a href="#steps">The 12 steps</a><a href="#roles">Who does what</a><a href="#prompts">Prompts</a><a href="#hallucinations">Hallucinations</a><a href="#tokens">Saving tokens</a><a href="#approval">Needs a human</a>
+        <a href="#journey">The journey</a><a href="#setup">One-time setup</a><a href="#steps">The 12 steps</a><a href="#roles">Who does what</a><a href="#alternatives">Claude and the alternatives</a><a href="#prompts">Prompts</a><a href="#hallucinations">Hallucinations</a><a href="#tokens">Saving tokens</a><a href="#approval">Needs a human</a>
       </nav>
     </header>
+
+    <section id="journey">
+      <div class="section-head">
+        <p class="eyebrow">The journey</p>
+        <h2>Every piece is there because something broke without it.</h2>
+        <p>
+          Twelve problems you hit, roughly in this order, once you start shipping with AI. Each one
+          adds a piece to the stack. Want to try it?{' '}
+          <a href={url('play/prompt-to-production/')}>Play Prompt to Production</a>.
+        </p>
+      </div>
+      <ol class="journey">
+        {STAGES.map((st, i) => (
+          <li>
+            <span class="j-n">{String(i + 1).padStart(2, '0')}</span>
+            <div class="j-body">
+              <p class="j-label j-p">Problem</p>
+              <h3>{st.problem}</h3>
+              <p class="j-story">{st.story.replaceAll('`', '')}</p>
+              <div class="j-fix">
+                <p class="j-label j-a">We add</p>
+                <p><b>{st.add}.</b> {st.addDetail}</p>
+                <ul class="tags">{st.tools.map((t) => <li>{t}</li>)}</ul>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p style="margin-top:22px"><a class="btn primary" href={url('play/prompt-to-production/')}>🤖 Play the journey as a game · 5 min →</a></p>
+    </section>
 
     <section id="setup">
       <div class="section-head"><p class="eyebrow">One-time setup</p><h2>Set the rails once.</h2></div>
@@ -129,6 +160,17 @@ const APPROVAL = [
           <thead><tr><th>Tool</th><th>Job</th><th>Must not</th></tr></thead>
           <tbody>{ROLES.map(([t, j, m]) => <tr><td><b>{t}</b></td><td>{j}</td><td class="must-not">{m}</td></tr>)}</tbody>
         </table>
+      </div>
+    </section>
+
+    <section id="alternatives">
+      <div class="section-head">
+        <p class="eyebrow">Claude and the alternatives</p>
+        <h2>The right tool for each job, whoever makes it.</h2>
+        <p>Claude Code is where the work happens. Other tools earn a place where they’re better or independent.</p>
+      </div>
+      <div class="grid three">
+        {TOOL_FIT.map(([t, d]) => <div class="card"><h3>{t}</h3><p>{d}</p></div>)}
       </div>
     </section>
 
@@ -208,4 +250,20 @@ const APPROVAL = [
   .token-list b { font-size: 15.5px; }
   .token-list span { font-size: 14.5px; color: var(--ink-2); }
   @media (max-width: 640px) { .token-list { grid-template-columns: 1fr; } }
+  .journey { list-style: none; margin: 0; padding: 0; position: relative; }
+  .journey::before { content: ''; position: absolute; left: 21px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .journey > li { display: grid; grid-template-columns: 44px 1fr; gap: 18px; padding-bottom: 22px; position: relative; }
+  .journey > li:last-child { padding-bottom: 0; }
+  .j-n { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); color: var(--accent); font: 700 13px/40px var(--mono); text-align: center; position: relative; }
+  .j-body { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
+  .j-body h3 { font-size: 19px; margin: 0 0 6px; }
+  .j-label { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+  .j-p { color: #b42318; }
+  .j-a { color: var(--ok); }
+  .j-story { color: var(--ink-2); margin: 0 0 14px; font-size: 15.5px; }
+  .j-fix { border-top: 1px dashed var(--line); padding-top: 14px; }
+  .j-fix p:not(.j-label) { margin: 0 0 10px; font-size: 15.5px; color: var(--ink-2); }
+  .j-fix b { color: var(--ink); }
+  .j-fix .tags { margin: 0; }
+  @media (max-width: 600px) { .journey::before { left: 15px; } .journey > li { grid-template-columns: 32px 1fr; gap: 12px; } .j-n { width: 32px; height: 32px; line-height: 28px; font-size: 11px; } .j-body { padding: 16px; } }
 </style>

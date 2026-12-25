@@ -5,17 +5,17 @@ import { GAMES } from '../../data/games'
 import CapstokCourses from '../../components/CapstokCourses.astro'
 import { STARTER_PATH } from '../../data/capstok'
 ---
-<Base title="Play" description="Small games about production engineering: a readiness check, an on-call simulator, a scaling sim and an outage personality quiz.">
+<Base title="Play" description="Small games about production engineering: a readiness check, an on-call simulator, a scaling sim, an outage personality quiz and a game about shipping with AI.">
   <div class="wrap">
     <header class="page-head">
       <p class="eyebrow">Play</p>
       <h1>Learn production the fun way.</h1>
-      <p>Four small games, each built on real incidents and real fixes. No sign-up, and nothing leaves your browser.</p>
+      <p>Five small games, each built on real incidents and real fixes. No sign-up, and nothing leaves your browser.</p>
     </header>
     <section style="padding-top:40px">
       <div class="grid two">
         {GAMES.map((g) => (
-          <a class="card game-card" href={url(g.slug)}>
+          <a class:list={['card game-card', { 'game-wide': g.wide }]} href={url(g.slug)}>
             <span class="game-emoji" aria-hidden="true">{g.emoji}</span>
             <h3>{g.name}</h3>
             <p>{g.desc}</p>
@@ -34,6 +34,7 @@ import { STARTER_PATH } from '../../data/capstok'
 
 <style>
   .game-card { padding: 28px; min-height: 230px; }
+  .game-card.game-wide { min-height: 0; }
   .game-emoji { font-size: 36px; line-height: 1; margin-bottom: 14px; }
   .game-card h3 { font-size: 21px; }
 </style>

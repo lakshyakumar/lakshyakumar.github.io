@@ -240,3 +240,6 @@ a.card:hover { border-color: var(--ink); color: inherit; transform: translateY(-
 .stat-card dt { color: #9d9a92; }
 .stat-card dd { margin: 0; color: #fff; }
 @media (max-width: 720px) { .stats .stat:nth-child(even) .stat-card { left: auto; right: 12px; } }
+
+/* A featured game spans the full row of a two-column grid. */
+.grid.two > .game-wide { grid-column: 1 / -1; }

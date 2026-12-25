@@ -51,6 +51,7 @@ export const GAME_COURSES: Record<string, Course[]> = {
   'on-call': [COURSES.queries, COURSES.telemetry, COURSES.apis],
   'hold-the-line': [COURSES.scale100k, COURSES.millionRps, COURSES.concurrency],
   'which-outage': [COURSES.scale100k, COURSES.dbInternals, COURSES.pipelines],
+  'prompt-to-production': [COURSES.agents, COURSES.evals, COURSES.aiSec],
 }
 
 /** Courses that pair with each area on the production-fixes page. */

@@ -1,4 +1,12 @@
-export const GAMES = [
+export const GAMES: { slug: string; name: string; time: string; emoji: string; desc: string; wide?: boolean }[] = [
+  {
+    slug: 'play/prompt-to-production/',
+    name: 'Prompt to Production',
+    time: '5 min',
+    emoji: '🤖',
+    desc: 'Ship one feature with AI past twelve real problems, from forgetful sessions to invented packages. Pick Claude, GPT, Gemini, Cursor or a local model, and build your AI stack as you go.',
+    wide: true,
+  },
   {
     slug: 'play/mjolnir/',
     name: 'Can your service lift Mjolnir?',

@@ -1,0 +1,271 @@
+---
+import Base from '../../layouts/Base.astro'
+import CapstokCourses from '../../components/CapstokCourses.astro'
+import { GAME_COURSES } from '../../data/capstok'
+import { STAGES } from '../../data/aiJourney'
+import { url } from '../../data/site'
+
+// "Prompt to Production": twelve problems from the AI-stack journey. Each pick scores
+// best 3 / good 2 / ok 1 / bad 0, adds to three meters, and (on "best") adds a piece to your stack.
+const payload = JSON.stringify({
+  stages: STAGES.map(({ id, problem, story, add, choices }) => ({ id, problem, story, add, choices })),
+  journey: url('how-i-build/#journey'),
+})
+---
+<Base title="Prompt to Production" description="A 5-minute game about shipping with AI. Twelve real problems, from forgetful sessions to invented packages. Pick Claude or an alternative, and build your AI stack as you go.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Play · 5 minutes</p>
+      <h1>Prompt to Production</h1>
+      <p>
+        Ship one feature with AI. Twelve problems stand in the way, and every one of them is real.
+        Pick Claude, GPT, Gemini, Cursor, a local model or no AI at all, and build your stack as you go.
+      </p>
+    </header>
+
+    <section style="padding-top:32px">
+      <div id="p2p" class="game card" data-payload={payload}>
+        <div data-screen="intro">
+          <p class="g-emoji" aria-hidden="true">🤖</p>
+          <p>
+            Each choice costs <b>bugs</b>, <b>tokens</b> or <b>hours</b>, and every escaped bug costs hours later. The best fix for each problem
+            adds a piece to your AI stack. Answer with the mouse or press <kbd>1</kbd>–<kbd>4</kbd>, then <kbd>Enter</kbd>.
+          </p>
+          <button class="btn primary" data-action="start">Start the feature →</button>
+        </div>
+
+        <div data-screen="stage" hidden>
+          <div class="g-top">
+            <span class="g-count"></span>
+            <span class="meters"><span data-m="bugs">🐞 0</span><span data-m="tokens">🪙 0k</span><span data-m="hours">⏱ 0h</span></span>
+          </div>
+          <div class="g-bar"><span></span></div>
+          <p class="g-problem"></p>
+          <p class="g-story"></p>
+          <div class="g-opts"></div>
+          <div class="g-feedback" hidden>
+            <p class="fb-verdict"></p>
+            <p class="fb-why"></p>
+            <p class="fb-add"></p>
+            <button class="btn primary" data-action="next">Next problem →</button>
+          </div>
+        </div>
+
+        <div data-screen="result" hidden>
+          <p class="eyebrow">Feature shipped</p>
+          <h2 class="r-rank"></h2>
+          <p class="r-line"></p>
+          <div class="r-meters"></div>
+          <h3 class="r-h">Your AI stack</h3>
+          <ul class="r-stack"></ul>
+          <div class="btns">
+            <a class="btn primary r-journey" href="#">See the full journey →</a>
+            <button class="btn" data-action="share">Copy result</button>
+            <button class="btn" data-action="start">Play again</button>
+          </div>
+          <p class="muted r-more">
+            Want your team shipping like this? <a href={url('work/')}>Talk to me</a>, or read{' '}
+            <a href={url('how-i-build/')}>the full procedure</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+    <CapstokCourses courses={GAME_COURSES['prompt-to-production']} />
+  </div>
+</Base>
+
+<style is:global>
+  #p2p { max-width: 820px; padding: 36px; min-height: 420px; }
+  #p2p .g-emoji { font-size: 52px; line-height: 1; margin: 0 0 14px; }
+  #p2p kbd { font: 600 12px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--bg); }
+  #p2p .g-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font: 500 13px/1 var(--mono); color: var(--ink-3); margin-bottom: 10px; }
+  #p2p .meters { display: flex; gap: 14px; }
+  #p2p .meters span { transition: color .3s; }
+  #p2p .meters .bump { color: #b42318; }
+  #p2p .g-bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 24px; }
+  #p2p .g-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  #p2p .g-problem { color: var(--ink); font-size: 25px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 10px; }
+  #p2p .g-story { font-size: 16.5px; color: var(--ink-2); margin: 0 0 22px; }
+  #p2p .g-story code { font: 13.5px var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+  #p2p .g-opts { display: grid; gap: 10px; }
+  #p2p .g-opts button { text-align: left; font: 15.5px/1.4 var(--sans); padding: 13px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; }
+  #p2p .g-opts button:hover:not(:disabled), #p2p .g-opts button:focus-visible { border-color: var(--ink); background: var(--surface); }
+  #p2p .g-opts button:disabled { cursor: default; opacity: .45; }
+  #p2p .g-opts button.picked { opacity: 1; border-color: var(--ink); background: var(--surface); }
+  #p2p .g-opts .tool { grid-column: 2; font: 500 11.5px/1.3 var(--mono); color: var(--ink-3); }
+  #p2p .g-opts kbd { margin-top: 1px; }
+  #p2p .g-feedback { margin-top: 20px; padding: 18px 20px; border-radius: 10px; border-left: 4px solid var(--line); background: var(--bg); }
+  #p2p .g-feedback.v-best { border-color: var(--ok); }
+  #p2p .g-feedback.v-good { border-color: #2f7d63; }
+  #p2p .g-feedback.v-ok { border-color: #b7791f; }
+  #p2p .g-feedback.v-bad { border-color: #b42318; }
+  #p2p .fb-verdict { font: 700 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+  #p2p .v-best .fb-verdict, #p2p .v-good .fb-verdict { color: var(--ok); }
+  #p2p .v-ok .fb-verdict { color: #b7791f; }
+  #p2p .v-bad .fb-verdict { color: #b42318; }
+  #p2p .fb-why { margin: 0 0 10px; color: var(--ink-2); }
+  #p2p .fb-add { margin: 0 0 14px; font-size: 14.5px; }
+  #p2p .fb-add:empty { display: none; }
+  #p2p .r-rank { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 10px; }
+  #p2p .r-line { font-size: 18px; color: var(--ink-2); margin: 0 0 18px; }
+  #p2p .r-meters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  #p2p .r-meters span { font: 600 13px/1 var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; background: var(--bg); }
+  #p2p .r-h { font-size: 17px; margin: 0 0 10px; }
+  #p2p .r-stack { list-style: none; padding: 0; margin: 0 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 14.5px; }
+  #p2p .r-stack li { display: grid; grid-template-columns: 22px 1fr; color: var(--ink-2); }
+  #p2p .r-stack li.miss { color: var(--ink-3); }
+  #p2p .r-stack li.miss span:last-child { text-decoration: line-through; text-decoration-color: rgba(180, 35, 24, .5); }
+  #p2p .r-more { font-size: 14px; margin-top: 22px; }
+  @media (max-width: 600px) {
+    #p2p { padding: 22px; }
+    #p2p .g-problem { font-size: 21px; }
+    #p2p .r-rank { font-size: 28px; }
+    #p2p .r-stack { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  type Choice = { text: string; tool: string; verdict: 'best' | 'good' | 'ok' | 'bad'; why: string; bugs: number; tokens: number; hours: number }
+  type Stage = { id: string; problem: string; story: string; add: string; choices: Choice[] }
+  const root = document.getElementById('p2p')!
+  const { stages, journey } = JSON.parse(root.dataset.payload!) as { stages: Stage[]; journey: string }
+  const $ = (s: string) => root.querySelector(s) as HTMLElement
+  const show = (n: string) => root.querySelectorAll<HTMLElement>('[data-screen]').forEach((el) => (el.hidden = el.dataset.screen !== n))
+
+  const POINTS = { best: 3, good: 2, ok: 1, bad: 0 }
+  const LABEL = { best: 'Best move', good: 'Good alternative', ok: 'Works, at a cost', bad: 'This will hurt' }
+  const RANKS: [number, string, string][] = [
+    [33, 'AI-native staff engineer', 'Specs, gates and the right model for every job. I’d hand you the pager.'],
+    [26, 'Senior with a co-pilot', 'A solid stack with a couple of gaps. Close them before they close you.'],
+    [16, 'Passenger', 'The AI is driving, and you’re mostly hoping. Start with a spec and tests first.'],
+    [0, 'Vibe coder', 'It shipped. So did the bugs. Every piece below is a cheap fix.'],
+  ]
+
+  let i = 0
+  let picks: Choice[] = []
+  let order: Choice[] = []
+  let answered = false
+  let shareText = ''
+  const meters = { bugs: 0, tokens: 0, hours: 0 }
+
+  // Render `code` spans from backticks, as text nodes only.
+  function richText(el: HTMLElement, s: string) {
+    el.replaceChildren(...s.split('`').map((part, n) => {
+      if (n % 2 === 0) return document.createTextNode(part)
+      const c = document.createElement('code'); c.textContent = part; return c
+    }))
+  }
+  const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]] } return b }
+  const fmt = { bugs: (v: number) => `🐞 ${v}`, tokens: (v: number) => `🪙 ${v * 10}k`, hours: (v: number) => `⏱ ${v}h` }
+
+  function renderMeters(bump: Partial<Record<keyof typeof meters, boolean>> = {}) {
+    (Object.keys(meters) as (keyof typeof meters)[]).forEach((k) => {
+      const el = $(`[data-m="${k}"]`)
+      el.textContent = fmt[k](meters[k])
+      el.classList.toggle('bump', !!bump[k])
+    })
+  }
+
+  function renderStage() {
+    const s = stages[i]
+    answered = false
+    order = shuffle(s.choices)
+    $('.g-count').textContent = `Problem ${i + 1} / ${stages.length}`
+    $('.g-bar span').style.width = `${(i / stages.length) * 100}%`
+    $('.g-problem').textContent = s.problem
+    richText($('.g-story'), s.story)
+    $('.g-opts').replaceChildren(...order.map((c, n) => {
+      const b = document.createElement('button')
+      b.dataset.pick = String(n)
+      const k = document.createElement('kbd'); k.textContent = String(n + 1)
+      const t = document.createElement('span'); t.textContent = c.text
+      const tool = document.createElement('span'); tool.className = 'tool'; tool.textContent = c.tool
+      b.append(k, t, tool)
+      return b
+    }))
+    $('.g-feedback').hidden = true
+    renderMeters()
+    show('stage')
+    ;($('.g-opts').firstElementChild as HTMLElement).focus({ preventScroll: true })
+  }
+
+  function pick(n: number) {
+    if (answered || !order[n]) return
+    answered = true
+    const c = order[n]
+    picks[i] = c
+    meters.bugs += c.bugs; meters.tokens += c.tokens; meters.hours += c.hours
+    renderMeters({ bugs: c.bugs > 0, tokens: c.tokens >= 5, hours: c.hours >= 2 })
+    root.querySelectorAll<HTMLButtonElement>('.g-opts button').forEach((b, k) => { b.disabled = true; b.classList.toggle('picked', k === n) })
+    const fb = $('.g-feedback')
+    fb.className = `g-feedback v-${c.verdict}`
+    $('.fb-verdict').textContent = LABEL[c.verdict]
+    $('.fb-why').textContent = c.why
+    const best = stages[i].choices.find((x) => x.verdict === 'best')!
+    $('.fb-add').textContent = c.verdict === 'best'
+      ? `✓ Added to your stack: ${stages[i].add}`
+      : `Best move: ${best.text} (${best.tool})`
+    ;($('[data-action="next"]') as HTMLElement).textContent = i + 1 < stages.length ? 'Next problem →' : 'Ship it →'
+    fb.hidden = false
+    ;($('[data-action="next"]') as HTMLElement).focus({ preventScroll: true })
+  }
+
+  function renderResult() {
+    const score = picks.reduce((a, c) => a + POINTS[c.verdict], 0)
+    const [, rank, line] = RANKS.find(([min]) => score >= min)!
+    const rework = meters.bugs * 2 // each escaped bug costs about two hours to find, fix and ship again
+    $('.r-rank').textContent = rank
+    $('.r-line').textContent = line
+    $('.r-meters').replaceChildren(...[
+      `Score ${score} / ${stages.length * 3}`, `${fmt.bugs(meters.bugs)} bugs escaped`, `${fmt.tokens(meters.tokens)} tokens`,
+      meters.bugs ? `${fmt.hours(meters.hours + rework)} incl. ${rework}h fixing escaped bugs` : `${fmt.hours(meters.hours)} spent`,
+    ].map((t) => { const s = document.createElement('span'); s.textContent = t; return s }))
+    $('.r-stack').replaceChildren(...stages.map((s, k) => {
+      const v = picks[k].verdict
+      const li = document.createElement('li')
+      li.className = v === 'best' ? 'got' : v === 'good' ? 'alt' : 'miss'
+      const mark = document.createElement('span'); mark.textContent = v === 'best' ? '✓' : v === 'good' ? '≈' : '✗'
+      const t = document.createElement('span'); t.textContent = s.add
+      li.title = v === 'good' ? 'A good alternative route' : ''
+      li.append(mark, t)
+      return li
+    }))
+    ;($('.r-journey') as HTMLAnchorElement).href = journey
+    const got = picks.filter((c) => c.verdict === 'best').length
+    shareText = `Prompt to Production: “${rank}”, ${score}/${stages.length * 3}, ${got}/${stages.length} pieces of the AI stack. ${location.href}`
+    $('.g-bar span').style.width = '100%'
+    show('result')
+  }
+
+  function start() {
+    i = 0; picks = []; meters.bugs = meters.tokens = meters.hours = 0
+    renderStage()
+  }
+  function next() {
+    if (!answered) return
+    if (++i < stages.length) renderStage()
+    else renderResult()
+  }
+
+  root.addEventListener('click', async (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-pick],[data-action]')
+    if (!el) return
+    if (el.dataset.pick !== undefined) return pick(Number(el.dataset.pick))
+    const a = el.dataset.action
+    if (a === 'start') start()
+    else if (a === 'next') next()
+    else if (a === 'share') {
+      try { await navigator.clipboard.writeText(shareText); el.textContent = 'Copied ✓' } catch { el.textContent = 'Copy failed' }
+      setTimeout(() => (el.textContent = 'Copy result'), 1800)
+    }
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (!$('[data-screen="intro"]').hidden && e.key === 'Enter') { e.preventDefault(); start(); return }
+    if ($('[data-screen="stage"]').hidden) return
+    const n = Number(e.key)
+    if (!answered && n >= 1 && n <= order.length) { e.preventDefault(); pick(n - 1) }
+    else if (answered && e.key === 'Enter' && document.activeElement?.closest('[data-action="next"]') == null) { e.preventDefault(); next() }
+  })
+</script>

@@ -121,12 +121,12 @@ const [ledger, ...restFeatured] = FEATURED
     <section>
       <div class="section-head">
         <p class="eyebrow">Play</p>
-        <h2>Four small games about production.</h2>
+        <h2>Five small games about production, and shipping with AI.</h2>
         <p>Built on the same incidents as the fixes above.</p>
       </div>
       <div class="grid two">
         {GAMES.map((g) => (
-          <a class="card" href={url(g.slug)}>
+          <a class:list={['card', { 'game-wide': g.wide }]} href={url(g.slug)}>
             <h3><span aria-hidden="true">{g.emoji}</span> {g.name}</h3>
             <p>{g.desc}</p>
             <span class="more">Play · {g.time} →</span>
